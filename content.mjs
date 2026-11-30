@@ -1,3 +1,5 @@
+import {PASSIVE_RULES,PASSIVE_FORMATIONS} from './passive.mjs?v=20261130-root-types';
+export {PASSIVE_NOTATION} from './passive.mjs?v=20261130-root-types';
 import { NOUN_BASE, SOURCE_ROWS } from './reference-data.mjs';
 export {COMPOUNDS,PREVERBS,NALA_VOCAB} from './handout-data.mjs';
 export const CASES=['nominative','accusative','instrumental','dative','ablative','genitive','locative','vocative'];
@@ -47,7 +49,7 @@ export const VERB_STEMS=[
  {id:'labh-passive',root:'labh',stem:'labhya',group:'passive',voices:['passive'],meaning:'be obtained'},
  {id:'bandh-passive',root:'bandh',stem:'badhya',group:'passive',voices:['passive'],meaning:'be bound'}
 ];
-export const STEM_RULES=SOURCE_ROWS.FORMATION.slice(3).map(([rule,example],i)=>({id:`formation-${i}`,rule,example,group:i<6?'present':'passive'}));
+export const STEM_RULES=[...SOURCE_ROWS.FORMATION.slice(2,8).map(([rule,example],i)=>({id:`formation-present-${i}`,label:['I','VI','IV','aya','aya','aya'][i],rule,example,group:'present'})),...PASSIVE_RULES];
 const formations=[];
 function roots(group,label,rule,pairs){for(const [root,...answers] of pairs)formations.push({id:`${group}-${label}-${root}`,group,label,root,answers,rule});}
 roots('present','I','R[guṇa, where possible] + a',[
@@ -59,10 +61,7 @@ roots('present','aya','Strengthened root + aya',[
  ['cur','coraya'],['vid','vedaya'],['dhṛ','dhāraya'],['bhū','bhāvaya'],['bhī','bhāyaya'],['kṣal','kṣālaya'],['jan','janaya'],['pīḍ','pīḍaya']]);
 roots('present','special','Learn this present stem',[
  ['gam','gaccha'],['yam','yaccha'],['sad','sīda'],['guh','gūha'],['sthā','tiṣṭha'],['pā','piba'],['ghrā','jighra'],['iṣ','iccha'],['ṛ','ṛccha'],['prach','pṛccha'],['sic','siñca'],['muc','muñca'],['kṛt','kṛnta'],['lip','limpa'],['lup','lumpa'],['dṛś','paśya'],['mṛ','mriya'],['jan','jāya']]);
-roots('passive','passive','Weak root + ya; use middle endings',[
- ['labh','labhya'],['gam','gamya'],['dṛś','dṛśya'],['likh','likhya'],['bandh','badhya'],['vac','ucya'],['vad','udya'],['vap','upya'],['vas','uṣya'],['vah','uhya'],['svap','supya'],['yaj','ijya'],['grah','gṛhya'],['prach','pṛcchya'],['śās','śiṣya'],['ji','jīya'],['su','sūya'],['nī','nīya'],['kṛ','kriya'],['hṛ','hriya'],['smṛ','smarya'],['tṝ','tīrya'],['kṝ','kīrya'],['pṝ','pūrya'],['dā','dīya'],['dhā','dhīya'],['mā','mīya'],['dhyā','dhyāya'],['tan','tāya','tanya'],['khan','khāya','khanya']]);
-roots('passive','aya → ya','Replace -aya- with -ya- in the strengthened stem',[['coraya','corya'],['gaṇaya','gaṇya'],['bhāvaya','bhāvya']]);
-export const FORMATIONS=formations;
+export const FORMATIONS=[...formations,...PASSIVE_FORMATIONS];
 export const COMPOUND_TYPES=[
  {id:'dvandva',name:'Dvandva',family:'Copulative',relation:'X and Y',formation:'Join coordinated noun stems. Inflect in the dual or plural, taking gender and declension from the last member; or use a neuter singular collective.',example:'nara + nārī → naranārī-',meaning:'men and women'},
  {id:'tatpurusa',name:'Tatpuruṣa',family:'Determinative · dependent',relation:'Y of / by / for / in X',formation:'The first member stands in a case relation to the last. With a passive participle, the first member often names the agent.',example:'vīrasena + suta → vīrasenasuta-',meaning:'son of Vīrasena'},

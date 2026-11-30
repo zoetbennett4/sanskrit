@@ -7,3 +7,5 @@ Sandhi rules, full noun and verb paradigms, checkbox parsing, root formations an
 This is a buildless static site. Serve this directory with any static server. Run `npm test` for the practice engine and progress-transfer checks. Progress and translation drafts stay in the browser; the old addresses forward here.
 
 Noto fonts are distributed under fonts/LICENSE.txt.
+
+Passive stem rules follow the root-shape explanation in W6 C1 (11-4), pp. 3–4. The 25 handout examples are covered in the 43-card passive pool; earlier course exceptions remain separately labelled. Existing card IDs and accepted alternatives are retained.
