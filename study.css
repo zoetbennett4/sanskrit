@@ -33,3 +33,9 @@
 .page-title{display:flex;align-items:center;gap:8px}
 .round-reset{border:0;background:transparent;color:var(--muted);font:18px/1 var(--sans);width:26px;height:28px;padding:0;border-radius:4px}
 .round-reset:hover{color:var(--green);background:var(--pale)}
+
+.sandhi-copy{width:100%;max-width:780px}
+.sandhi-rule{display:block;font:clamp(17px,1.65vw,22px)/1.65 var(--serif);overflow-wrap:normal}
+.sandhi-notes{font:13px/1.65 var(--sans);color:var(--muted);margin-top:10px}
+.sandhi-notes p{margin:4px 0}
+.rule-table .sandhi-notes{font-size:12px;margin-top:5px}

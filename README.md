@@ -9,3 +9,5 @@ This is a buildless static site. Serve this directory with any static server. Ru
 Noto fonts are distributed under fonts/LICENSE.txt.
 
 Passive stem rules follow the root-shape explanation in W6 C1 (11-4), pp. 3–4. The 25 handout examples are covered in the 43-card passive pool; earlier course exceptions remain separately labelled. Existing card IDs and accepted alternatives are retained.
+
+Sandhi cards use short sound-change statements and plain wording for the conditions, following the professor’s summarized handout. All 55 existing card IDs are retained. Longer restrictions appear beneath the answer; no word examples are added.

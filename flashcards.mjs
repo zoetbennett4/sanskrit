@@ -1,334 +1,392 @@
-// Phonetic rule faces only: no vocabulary examples.
+// Sound changes with short, readable conditions; no vocabulary examples.
 export const FLASHCARDS = [
   {
     "id": "a-a",
     "group": "vowels",
-    "front": "A # A → ?",
-    "back": "A # A → ā"
+    "front": "Final a/ā + a/ā → ?",
+    "back": "Final a/ā + a/ā → ā."
   },
   {
     "id": "a-i",
     "group": "vowels",
-    "front": "A # I → ?",
-    "back": "A # I → e"
+    "front": "Final a/ā + i/ī → ?",
+    "back": "Final a/ā + i/ī → e."
   },
   {
     "id": "a-u",
     "group": "vowels",
-    "front": "A # U → ?",
-    "back": "A # U → o"
+    "front": "Final a/ā + u/ū → ?",
+    "back": "Final a/ā + u/ū → o."
   },
   {
     "id": "a-r",
     "group": "vowels",
-    "front": "A # ṛ → ?",
-    "back": "A # ṛ → ar"
+    "front": "Final a/ā + ṛ → ?",
+    "back": "Final a/ā + ṛ → ar."
   },
   {
     "id": "a-e",
     "group": "vowels",
-    "front": "A # {e, ai} → ?",
-    "back": "A # {e, ai} → ai"
+    "front": "Final a/ā + e or ai → ?",
+    "back": "Final a/ā + e or ai → ai."
   },
   {
     "id": "a-o",
     "group": "vowels",
-    "front": "A # {o, au} → ?",
-    "back": "A # {o, au} → au"
+    "front": "Final a/ā + o or au → ?",
+    "back": "Final a/ā + o or au → au."
   },
   {
     "id": "i-i",
     "group": "vowels",
-    "front": "I # I → ?",
-    "back": "I # I → ī"
+    "front": "Final i/ī + i/ī → ?",
+    "back": "Final i/ī + i/ī → ī."
   },
   {
     "id": "u-u",
     "group": "vowels",
-    "front": "U # U → ?",
-    "back": "U # U → ū"
+    "front": "Final u/ū + u/ū → ?",
+    "back": "Final u/ū + u/ū → ū."
   },
   {
     "id": "i-y",
     "group": "vowels",
-    "front": "I → ? / __ # V[∉I]",
-    "back": "I → y / __ # V[∉I]"
+    "front": "Final i/ī before a vowel other than i/ī → ?",
+    "back": "Final i/ī → y before a vowel other than i/ī."
   },
   {
     "id": "u-v",
     "group": "vowels",
-    "front": "U → ? / __ # V[∉U]",
-    "back": "U → v / __ # V[∉U]"
+    "front": "Final u/ū before a vowel other than u/ū → ?",
+    "back": "Final u/ū → v before a vowel other than u/ū."
   },
   {
     "id": "r-r",
     "group": "vowels",
-    "front": "ṛ → ? / __ # V[≠ṛ,ṝ]",
-    "back": "ṛ → r / __ # V[≠ṛ,ṝ]"
+    "front": "Final ṛ before a vowel other than ṛ/ṝ → ?",
+    "back": "Final ṛ → r before a vowel other than ṛ/ṝ."
   },
   {
     "id": "eo-a",
     "group": "vowels",
-    "front": "{e, o} # a → ?",
-    "back": "{e, o} # a → {e, o} # ∅"
+    "front": "Final e or o + short a → ?",
+    "back": "Across words: e + a → e ’; o + a → o ’.",
+    "notes": [
+      "The short a disappears; the apostrophe marks it."
+    ]
   },
   {
     "id": "eo-v",
     "group": "vowels",
-    "front": "{e, o} → ? / __ # V[≠a]",
-    "back": "{e, o} → a / __ # V[≠a]"
+    "front": "Final e or o before a vowel other than short a → ?",
+    "back": "Final e/o → a before a vowel other than short a.",
+    "notes": [
+      "Keep the remaining vowels separate."
+    ]
   },
   {
     "id": "ai-v",
     "group": "vowels",
-    "front": "ai → ? / __ # V",
-    "back": "ai → ā / __ # V"
+    "front": "Final ai before a vowel → ?",
+    "back": "Final ai → ā before a vowel.",
+    "notes": [
+      "Keep the two vowels separate."
+    ]
   },
   {
     "id": "au-v",
     "group": "vowels",
-    "front": "au → ? / __ # V",
-    "back": "au → āv / __ # V"
+    "front": "Final au before a vowel → ?",
+    "back": "Final au → āv before a vowel.",
+    "notes": [
+      "āv is usual; ā is a rare alternative."
+    ]
   },
   {
     "id": "protected",
     "group": "vowels",
-    "front": "V[pragṛhya] # V → ?",
-    "back": "V[pragṛhya] # V → V # V"
+    "front": "Dual ī/ū/e or an interjection vowel, before a vowel → ?",
+    "back": "Dual ī/ū/e and interjection vowels → unchanged before a vowel.",
+    "notes": [
+      "Keep the two vowels separate."
+    ]
   },
   {
     "id": "m-c",
     "group": "nasals",
-    "front": "m → ? / __ # C",
-    "back": "m → ṃ / __ # C"
+    "front": "Final m before a consonant → ?",
+    "back": "Final m → ṃ before a consonant."
   },
   {
     "id": "n-j",
     "group": "nasals",
-    "front": "n → ? / __ # {j, jh}",
-    "back": "n → ñ / __ # {j, jh}"
+    "front": "Final n before j or jh → ?",
+    "back": "Final n → ñ before j or jh."
   },
   {
     "id": "n-sh",
     "group": "nasals",
-    "front": "n # ś → ?",
-    "back": "n # ś → ñ # ch"
+    "front": "Final n + ś → ?",
+    "back": "Final n + ś → ñ + ch.",
+    "notes": [
+      "Also allowed: n + ś → ñ + ś."
+    ]
   },
   {
     "id": "n-l",
     "group": "nasals",
-    "front": "n → ? / __ # l",
-    "back": "n → l̃ / __ # l"
+    "front": "Final n before l → ?",
+    "back": "Final n → nasal l (l̃) before l."
   },
   {
     "id": "n-c",
     "group": "nasals",
-    "front": "n → ? / __ # {c, ch}",
-    "back": "n → ṃś / __ # {c, ch}"
+    "front": "Final n before c or ch → ?",
+    "back": "Final n → ṃś before c or ch."
   },
   {
     "id": "n-retro-stop",
     "group": "nasals",
-    "front": "n → ? / __ # {ṭ, ṭh}",
-    "back": "n → ṃṣ / __ # {ṭ, ṭh}"
+    "front": "Final n before ṭ or ṭh → ?",
+    "back": "Final n → ṃṣ before ṭ or ṭh."
   },
   {
     "id": "n-t",
     "group": "nasals",
-    "front": "n → ? / __ # {t, th}",
-    "back": "n → ṃs / __ # {t, th}"
+    "front": "Final n before t or th → ?",
+    "back": "Final n → ṃs before t or th."
   },
   {
     "id": "n-double",
     "group": "nasals",
-    "front": "N[∈{ṅ, ṇ, n}] → ? / V[-long] __ # V",
-    "back": "N[∈{ṅ, ṇ, n}] → NN / V[-long] __ # V"
+    "front": "Final n/ṅ/ṇ after a short vowel, before another vowel → ?",
+    "back": "Final n → nn; final ṅ → ṅṅ; final ṇ → ṇṇ.",
+    "notes": [
+      "Only after a short vowel and before a vowel."
+    ]
   },
   {
     "id": "t-voice",
     "group": "stops",
-    "front": "t → ? / __ # D[elsewhere]",
-    "back": "t → d / __ # D[elsewhere]"
+    "front": "Final t before other voiced sounds → ?",
+    "back": "Final t → d before other voiced sounds.",
+    "notes": [
+      "Use the special rules for j/jh, ḍ/ḍh, l and nasals first."
+    ]
   },
   {
     "id": "t-c",
     "group": "stops",
-    "front": "t → ? / __ # {c, ch}",
-    "back": "t → c / __ # {c, ch}"
+    "front": "Final t before c or ch → ?",
+    "back": "Final t → c before c or ch."
   },
   {
     "id": "t-j",
     "group": "stops",
-    "front": "t → ? / __ # {j, jh}",
-    "back": "t → j / __ # {j, jh}"
+    "front": "Final t before j or jh → ?",
+    "back": "Final t → j before j or jh."
   },
   {
     "id": "t-t",
     "group": "stops",
-    "front": "t → ? / __ # {ṭ, ṭh}",
-    "back": "t → ṭ / __ # {ṭ, ṭh}"
+    "front": "Final t before ṭ or ṭh → ?",
+    "back": "Final t → ṭ before ṭ or ṭh."
   },
   {
     "id": "t-d",
     "group": "stops",
-    "front": "t → ? / __ # {ḍ, ḍh}",
-    "back": "t → ḍ / __ # {ḍ, ḍh}"
+    "front": "Final t before ḍ or ḍh → ?",
+    "back": "Final t → ḍ before ḍ or ḍh."
   },
   {
     "id": "t-l",
     "group": "stops",
-    "front": "t → ? / __ # l",
-    "back": "t → l / __ # l"
+    "front": "Final t before l → ?",
+    "back": "Final t → l before l."
   },
   {
     "id": "t-sh",
     "group": "stops",
-    "front": "t # ś → ?",
-    "back": "t # ś → c # ch"
+    "front": "Final t + ś → ?",
+    "back": "Final t + ś → c + ch."
   },
   {
     "id": "t-n",
     "group": "stops",
-    "front": "t → ? / __ # N",
-    "back": "t → n / __ # N"
+    "front": "Final t before a nasal, especially n or m → ?",
+    "back": "Final t → n before a nasal.",
+    "notes": [
+      "d is also possible."
+    ]
   },
   {
     "id": "stop-voice",
     "group": "stops",
-    "front": "T[-voice] → ? / __ # D",
-    "back": "T[-voice] → T[+voice] / __ # D"
+    "front": "Final voiceless stop before a voiced sound → ?",
+    "back": "Final voiceless stop → its voiced partner before a voiced sound.",
+    "notes": [
+      "k → g; ṭ → ḍ; t → d; p → b.",
+      "The special t-rules still apply."
+    ]
   },
   {
     "id": "s-h",
     "group": "s-r",
-    "front": "{s, r} → ? / __ # {k, kh, p, ph, ś, ṣ, s}; __ ∥",
-    "back": "{s, r} → ḥ / __ # {k, kh, p, ph, ś, ṣ, s}; __ ∥"
+    "front": "Final s/r before k/kh, p/ph, ś/ṣ/s, or at a pause → ?",
+    "back": "Final s/r → ḥ before k/kh, p/ph, ś/ṣ/s, or at a pause."
   },
   {
     "id": "s-sh",
     "group": "s-r",
-    "front": "{s, r} → ? / __ # {c, ch}",
-    "back": "{s, r} → ś / __ # {c, ch}"
+    "front": "Final s/r before c or ch → ?",
+    "back": "Final s/r → ś before c or ch."
   },
   {
     "id": "s-retro",
     "group": "s-r",
-    "front": "{s, r} → ? / __ # {ṭ, ṭh}",
-    "back": "{s, r} → ṣ / __ # {ṭ, ṭh}"
+    "front": "Final s/r before ṭ or ṭh → ?",
+    "back": "Final s/r → ṣ before ṭ or ṭh."
   },
   {
     "id": "s-s",
     "group": "s-r",
-    "front": "{s, r} → ? / __ # {t, th}",
-    "back": "{s, r} → s / __ # {t, th}"
+    "front": "Final s/r before t or th → ?",
+    "back": "Final s/r → s before t or th."
   },
   {
     "id": "as-c",
     "group": "s-r",
-    "front": "as → ? / __ # C[+voice]",
-    "back": "as → o / __ # C[+voice]"
+    "front": "Final -as before a voiced consonant → ?",
+    "back": "Final -as → -o before a voiced consonant."
   },
   {
     "id": "as-a",
     "group": "s-r",
-    "front": "as # a → ?",
-    "back": "as # a → o # ∅"
+    "front": "Final -as + short a → ?",
+    "back": "Final -as + short a → o ’.",
+    "notes": [
+      "The following a disappears; the apostrophe marks it."
+    ]
   },
   {
     "id": "as-v",
     "group": "s-r",
-    "front": "as → ? / __ # V[≠a]",
-    "back": "as → a / __ # V[≠a]"
+    "front": "Final -as before a vowel other than short a → ?",
+    "back": "Final -as → -a before a vowel other than short a.",
+    "notes": [
+      "Keep the remaining vowels separate."
+    ]
   },
   {
     "id": "aas-d",
     "group": "s-r",
-    "front": "ās → ? / __ # D",
-    "back": "ās → ā / __ # D"
+    "front": "Final -ās before a voiced sound → ?",
+    "back": "Final -ās → -ā before a vowel or voiced consonant.",
+    "notes": [
+      "Before a vowel, keep the vowels separate."
+    ]
   },
   {
     "id": "s-r",
     "group": "s-r",
-    "front": "s → ? / V[≠a,ā] __ # D",
-    "back": "s → r / V[≠a,ā] __ # D"
+    "front": "Final s after a vowel other than a/ā, before a voiced sound → ?",
+    "back": "Final s → r before a voiced sound, if the vowel before s is not a/ā."
   },
   {
     "id": "r-retain",
     "group": "s-r",
-    "front": "r → ? / __ # D[≠r]",
-    "back": "r → r / __ # D[≠r]"
+    "front": "Final r before a voiced sound other than r → ?",
+    "back": "Final r → r before a voiced sound other than r (unchanged)."
   },
   {
     "id": "rr",
     "group": "s-r",
-    "front": "V r # r → ?",
-    "back": "V r # r → V[+long] # r"
+    "front": "Two r sounds meet at a word boundary → ?",
+    "back": "r + r → one r; lengthen the preceding short vowel.",
+    "notes": [
+      "An already long vowel stays long."
+    ]
   },
   {
     "id": "ruki",
     "group": "internal",
-    "front": "s → ? / {i, ī, u, ū, ṛ, ṝ, e, ai, o, au, r, k} __ [≠r, nonfinal]",
-    "back": "s → ṣ / {i, ī, u, ū, ṛ, ṝ, e, ai, o, au, r, k} __ [≠r, nonfinal]"
+    "front": "RUKI: internal s just after i, u, r or k (or their related vowels) → ?",
+    "back": "Internal s → ṣ just after i, u, r or k.",
+    "notes": [
+      "Also after ī, ū, ṛ, ṝ, e, ai, o and au.",
+      "The s must not be word-final or followed by r."
+    ]
   },
   {
     "id": "ruki-stop",
     "group": "internal",
-    "front": "{t, th} → ? / ṣ __",
-    "back": "{t, th} → {ṭ, ṭh} / ṣ __"
+    "front": "Internal t or th immediately after ṣ → ?",
+    "back": "t/th → ṭ/ṭh immediately after ṣ inside a word."
   },
   {
     "id": "nati",
     "group": "internal",
-    "front": "n → ? / {r, ṛ, ṝ, ṣ} X __ {V, n, m, y, v}",
-    "back": "n → ṇ / {r, ṛ, ṝ, ṣ} X __ {V, n, m, y, v}"
+    "front": "Internal n after an earlier ṣ, r, ṛ or ṝ → ?",
+    "back": "Internal n → ṇ after ṣ, r, ṛ or ṝ earlier in the same word.",
+    "notes": [
+      "Blocked by a palatal, retroflex or dental consonant between the trigger and n.",
+      "Do not change n before a consonant other than n, m, y or v."
+    ]
   },
   {
     "id": "nasal-place",
     "group": "internal",
-    "front": "{m, N[inserted]} → ? / __ T[α place]",
-    "back": "{m, N[inserted]} → N[α place] / __ T[α place]"
+    "front": "Internal m or an inserted nasal before a stop → ?",
+    "back": "m or an inserted nasal → the matching nasal before a stop.",
+    "notes": [
+      "k/kh/g/gh → ṅ; c/ch/j/jh → ñ; ṭ/ṭh/ḍ/ḍh → ṇ.",
+      "t/th/d/dh → n; p/ph/b/bh → m."
+    ]
   },
   {
     "id": "m-spirant",
     "group": "internal",
-    "front": "{m, N[inserted]} → ? / __ {ś, ṣ, s, h}",
-    "back": "{m, N[inserted]} → ṃ / __ {ś, ṣ, s, h}"
+    "front": "Internal m or an inserted nasal before ś, ṣ, s or h → ?",
+    "back": "m or an inserted nasal → ṃ before ś, ṣ, s or h."
   },
   {
     "id": "n-sibilant",
     "group": "internal",
-    "front": "n → ? / __ {ś, ṣ, s}",
-    "back": "n → ṃ / __ {ś, ṣ, s}"
+    "front": "Root-final n before ś, ṣ or s inside a word → ?",
+    "back": "Root-final n → ṃ before ś, ṣ or s inside a word."
   },
   {
     "id": "ch",
     "group": "internal",
-    "front": "ch → ? / {V[-long], Ā*} (#) __",
-    "back": "ch → cch / {V[-long], Ā*} (#) __"
+    "front": "ch after a short vowel → ?",
+    "back": "ch → cch after a short vowel.",
+    "notes": [
+      "Also after preverb ā or prohibitive mā; the rule can apply across words."
+    ]
   },
   {
     "id": "e-internal",
     "group": "internal",
-    "front": "e → ? / __ V",
-    "back": "e → ay / __ V"
+    "front": "e before a vowel inside a word → ?",
+    "back": "e → ay before a vowel inside a word."
   },
   {
     "id": "o-internal",
     "group": "internal",
-    "front": "o → ? / __ V",
-    "back": "o → av / __ V"
+    "front": "o before a vowel inside a word → ?",
+    "back": "o → av before a vowel inside a word."
   },
   {
     "id": "ai-internal",
     "group": "internal",
-    "front": "ai → ? / __ V",
-    "back": "ai → āy / __ V"
+    "front": "ai before a vowel inside a word → ?",
+    "back": "ai → āy before a vowel inside a word."
   },
   {
     "id": "au-internal",
     "group": "internal",
-    "front": "au → ? / __ V",
-    "back": "au → āv / __ V"
+    "front": "au before a vowel inside a word → ?",
+    "back": "au → āv before a vowel inside a word."
   }
 ];
 export const FLASH_GROUPS = {all:"All rules",vowels:"Vowels",nasals:"Final m / n",stops:"Final stops","s-r":"Final s / r",internal:"Internal rules"};

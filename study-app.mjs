@@ -1,6 +1,6 @@
 import {decodeTransfer,mergeProgress} from './progress-transfer.mjs';
 import {CASES,CASE_LABELS,NUMBERS,SYSTEMS,SYSTEM_LABELS,VOICE_LABELS,NOUNS,VERB_STEMS,FORMATIONS,STEM_RULES,PASSIVE_NOTATION,PREVERBS,COMPOUND_TYPES,COMPOUNDS,NALA_VOCAB} from './content.mjs?v=20261130-passive-types';
-import {FLASHCARDS,FLASH_GROUPS,flashDeck} from './flashcards.mjs?v=study-20261129';
+import {FLASHCARDS,FLASH_GROUPS,flashDeck} from './flashcards.mjs?v=readable-sandhi-1';
 import {PARADIGMS,PARSE_QUESTIONS,assessParadigm,featureOptions,featureTargets,assessParse,answersMatch,normalizeStem,pendingQueue,reviewCard,resetCards} from './study.mjs?v=20261130-passive-types';
 import {NALA_VERSES,vocabularyFor} from './nala.mjs';
 
@@ -30,7 +30,8 @@ function attempt(s){const a=state.attempts[s.key];if(!a||a.id!==s.q?.id)state.at
 function keyboard(){return `<div class="keyboard" aria-label="Insert an IAST character">${['ā','ī','ū','ṛ','ṝ','ṅ','ñ','ṭ','ḍ','ṇ','ś','ṣ','ṃ','ḥ'].map(c=>`<button type="button" data-character="${c}" aria-label="Insert ${c}">${c}</button>`).join('')}</div>`;}
 function hint(){return '';}
 function links(){return '';}
-function notation(){return `<details class="notation"><summary>Notation key</summary><dl><dt>X → Y / L __ R</dt><dd>X becomes Y between L and R.</dd><dt># / · / ∥</dt><dd>Word boundary / internal join / pause.</dd><dt>∅</dt><dd>Deletion.</dd><dt>V / C / N / T</dt><dd>Vowel / consonant / nasal / stop.</dd><dt>A / I / U</dt><dd>{a, ā} / {i, ī} / {u, ū}.</dd><dt>D</dt><dd>A vowel or voiced consonant, including nasals, y/r/l/v, and h.</dd><dt>[+long]</dt><dd>The corresponding long vowel; an already long vowel stays long.</dd><dt>X (n → ṇ)</dt><dd>Vowels, velars, labials, y/v/h, or anusvāra. Intervening palatals other than y, retroflexes, and dentals block the change.</dd><dt>pragṛhya</dt><dd>Protected dual ī/ū/e and interjection vowels. These remain separate before a vowel.</dd><dt>Ā*</dt><dd>Preverb ā or the final ā of prohibitive mā.</dd><dt>Hiatus</dt><dd>After deletion of s or an external glide, keep the remaining vowels separate.</dd><dt>Alternatives</dt><dd>Before a nasal, final t → d is also allowed. Before ś, n → ñ ś is also possible. External au → ā is a rare alternative.</dd></dl></details>`;}
+function notation(){return `<details class="notation"><summary>Sound groups</summary><dl><dt>Voiced sounds</dt><dd>All vowels; g/gh, j/jh, ḍ/ḍh, d/dh, b/bh; the nasals; y, r, l, v and h.</dd><dt>Voiceless sounds</dt><dd>k/kh, c/ch, ṭ/ṭh, t/th, p/ph, ś, ṣ and s.</dd><dt>Nasals</dt><dd>ṅ, ñ, ṇ, n, m.</dd></dl></details>`;}
+function sandhiNotes(q){return q.notes?.length?`<div class="sandhi-notes">${q.notes.map(note=>`<p>${esc(note)}</p>`).join('')}</div>`:'';}
 
 function nounPool(){return PARADIGMS.filter(p=>p.kind===state.filters.paradigmKind&&(state.filters.paradigmModel==='all'||(p.kind==='noun'?p.lemma===state.filters.paradigmModel:p.stem===state.filters.paradigmModel))&&(p.kind==='noun'||((state.filters.verbSystem==='all'||p.system===state.filters.verbSystem)&&(state.filters.verbVoice==='all'||p.voice===state.filters.verbVoice)&&(state.filters.verbGroup==='all'||p.group===state.filters.verbGroup))));}
 function rootPool(){return FORMATIONS.filter(q=>state.filters.rootGroup==='all'||q.group===state.filters.rootGroup);}
@@ -41,7 +42,7 @@ function flash(s,kind){
  if(!s.q)return complete(s);
  const a=attempt(s),q=s.q;
  let face='',label=a.revealed?'ANSWER':'PROMPT';
- if(kind==='sandhi')face=`<span class="formula">${esc(a.revealed?q.back:q.front)}</span>`;
+ if(kind==='sandhi')face=`<div class="sandhi-copy"><span class="sandhi-rule">${esc(a.revealed?q.back:q.front)}</span>${a.revealed?sandhiNotes(q):''}</div>`;
  if(kind==='preverb')face=`<span class="${a.revealed?'meaning':'word'}">${esc(a.revealed?q.meaning:q.form)}</span>`;
  if(kind==='vocabulary')face=`<span class="${a.revealed?'meaning':'word'}">${esc(a.revealed?q.meaning:q.term)}</span>`;
  if(kind==='compound')face=a.revealed?`<div><span class="meaning">${q.types.map(x=>esc(TYPE[x].name)).join(' / ')}</span><p class="compound-split">${esc(q.parts.join(' + '))} → ${esc(q.form)}-</p>${q.base?`<p class="tiny">Underlying base: ${TYPE[q.base].name}</p>`:''}${q.note?`<p class="tiny">${esc(q.note)}</p>`:''}</div>`:`<div><span class="word">${esc(q.form)}-</span><p class="compound-meaning">${esc(q.meaning)}</p></div>`;
@@ -49,7 +50,7 @@ function flash(s,kind){
 }
 function renderSandhi(){
  const s=session('sandhi',flashDeck(state.filters.sandhi));
- return head('Sandhi rules','sandhi',[['cards','Flashcards'],['rules','All rules']])+`<div class="toolbar">${select('sandhi','Rule group',Object.entries(FLASH_GROUPS))}</div>`+(state.tabs.sandhi==='rules'?`<div class="table-scroll"><table class="rule-table"><thead><tr><th>Rule</th></tr></thead><tbody>${s.items.map(q=>`<tr><td>${esc(q.back)}</td></tr>`).join('')}</tbody></table></div>`:flash(s,'sandhi'))+notation();
+ return head('Sandhi rules','sandhi',[['cards','Flashcards'],['rules','All rules']])+`<div class="toolbar">${select('sandhi','Rule group',Object.entries(FLASH_GROUPS))}</div>`+(state.tabs.sandhi==='rules'?`<div class="table-scroll"><table class="rule-table"><thead><tr><th>Rule</th></tr></thead><tbody>${s.items.map(q=>`<tr><td>${esc(q.back)}${sandhiNotes(q)}</td></tr>`).join('')}</tbody></table></div>`:flash(s,'sandhi'))+notation();
 }
 function renderFill(){
  const s=session('paradigms-'+state.filters.paradigmKind,nounPool());
