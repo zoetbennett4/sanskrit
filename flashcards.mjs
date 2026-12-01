@@ -339,8 +339,8 @@ export const FLASHCARDS = [
     "front": "Internal m or an inserted nasal before a stop → ?",
     "back": "m or an inserted nasal → the matching nasal before a stop.",
     "notes": [
-      "k/kh/g/gh → ṅ; c/ch/j/jh → ñ; ṭ/ṭh/ḍ/ḍh → ṇ.",
-      "t/th/d/dh → n; p/ph/b/bh → m."
+      "Before k/kh/g/gh: ṅ; before c/ch/j/jh: ñ; before ṭ/ṭh/ḍ/ḍh: ṇ.",
+      "Before t/th/d/dh: n; before p/ph/b/bh: m."
     ]
   },
   {

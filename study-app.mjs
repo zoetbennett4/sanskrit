@@ -1,6 +1,6 @@
 import {decodeTransfer,mergeProgress} from './progress-transfer.mjs';
 import {CASES,CASE_LABELS,NUMBERS,SYSTEMS,SYSTEM_LABELS,VOICE_LABELS,NOUNS,VERB_STEMS,FORMATIONS,STEM_RULES,PASSIVE_NOTATION,PREVERBS,COMPOUND_TYPES,COMPOUNDS,NALA_VOCAB} from './content.mjs?v=20261130-passive-types';
-import {FLASHCARDS,FLASH_GROUPS,flashDeck} from './flashcards.mjs?v=readable-sandhi-1';
+import {FLASHCARDS,FLASH_GROUPS,flashDeck} from './flashcards.mjs?v=readable-sandhi-2';
 import {PARADIGMS,PARSE_QUESTIONS,assessParadigm,featureOptions,featureTargets,assessParse,answersMatch,normalizeStem,pendingQueue,reviewCard,resetCards} from './study.mjs?v=20261130-passive-types';
 import {NALA_VERSES,vocabularyFor} from './nala.mjs';
 
