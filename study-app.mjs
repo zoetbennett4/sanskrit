@@ -1,7 +1,7 @@
 import {decodeTransfer,mergeProgress} from './progress-transfer.mjs';
-import {CASES,CASE_LABELS,NUMBERS,SYSTEMS,SYSTEM_LABELS,VOICE_LABELS,NOUNS,VERB_STEMS,FORMATIONS,STEM_RULES,PASSIVE_NOTATION,PREVERBS,COMPOUND_TYPES,COMPOUNDS,NALA_VOCAB} from './content.mjs?v=20261130-passive-types';
+import {CASES,CASE_LABELS,NUMBERS,SYSTEMS,SYSTEM_LABELS,VOICE_LABELS,NOUNS,VERB_STEMS,FORMATIONS,STEM_RULES,PASSIVE_NOTATION,COMPOUND_TYPES,COMPOUNDS,NALA_VOCAB} from './content.mjs?v=20261203-passive-only';
 import {FLASHCARDS,FLASH_GROUPS,flashDeck} from './flashcards.mjs?v=readable-sandhi-2';
-import {PARADIGMS,PARSE_QUESTIONS,assessParadigm,featureOptions,featureTargets,assessParse,answersMatch,normalizeStem,pendingQueue,reviewCard,resetCards} from './study.mjs?v=20261130-passive-types';
+import {PARADIGMS,PARSE_QUESTIONS,assessParadigm,featureOptions,featureTargets,assessParse,answersMatch,normalizeStem,pendingQueue,reviewCard,resetCards} from './study.mjs?v=20261203-passive-only';
 import {NALA_VERSES,vocabularyFor} from './nala.mjs';
 
 const $=s=>document.querySelector(s),app=$('#app');
@@ -9,12 +9,15 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
 const TYPE=Object.fromEntries(COMPOUND_TYPES.map(t=>[t.id,t]));
 const STORAGE='zoe-sanskrit-study-v2';
-const defaults={tabs:{sandhi:'cards',paradigms:'fill',roots:'practice',compounds:'cards',nala:'reading'},filters:{sandhi:'all',paradigmKind:'noun',paradigmModel:'all',verbSystem:'all',verbVoice:'all',verbGroup:'all',parseKind:'all',rootGroup:'all',preverbGroup:'all',compoundType:'all'},decks:{},attempts:{},nalaScript:'scan',nalaScanVersion:0,nalaVerse:'all',nalaDrafts:{}};
+const defaults={tabs:{sandhi:'cards',paradigms:'fill',roots:'practice',compounds:'cards',nala:'reading'},filters:{sandhi:'all',paradigmKind:'noun',paradigmModel:'all',verbSystem:'all',verbVoice:'all',verbGroup:'all',parseKind:'all',compoundType:'all'},decks:{},attempts:{},nalaScript:'scan',nalaScanVersion:0,nalaVerse:'all',nalaDrafts:{}};
 let state=structuredClone(defaults),storageOK=true,lastInput=null;
 try{const old=JSON.parse(localStorage.getItem(STORAGE)||'null');if(old&&typeof old==='object')state={...state,...old,tabs:{...state.tabs,...old.tabs},filters:{...state.filters,...old.filters}};}catch{storageOK=false;}
 const transfer=decodeTransfer(location.hash);
 if(transfer){state=mergeProgress(state,transfer.state);history.replaceState(null,'',location.pathname+location.search+'#'+transfer.page);}
 if(!state.nalaScanVersion){state.nalaScript='scan';state.nalaScanVersion=1;}
+if(!['practice','rules'].includes(state.tabs.roots))state.tabs.roots='practice';
+delete state.filters.rootGroup;
+delete state.filters.preverbGroup;
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state));}catch{storageOK=false;}$('#storage-status').textContent=storageOK?'Saved in this browser':'Practice works; browser storage unavailable';}
 const pages=['sandhi','paradigms','roots','compounds','nala'];
 function page(){const p=location.hash.slice(1);return pages.includes(p)?p:'sandhi';}
@@ -34,10 +37,9 @@ function notation(){return `<details class="notation"><summary>Sound groups</sum
 function sandhiNotes(q){return q.notes?.length?`<div class="sandhi-notes">${q.notes.map(note=>`<p>${esc(note)}</p>`).join('')}</div>`:'';}
 
 function nounPool(){return PARADIGMS.filter(p=>p.kind===state.filters.paradigmKind&&(state.filters.paradigmModel==='all'||(p.kind==='noun'?p.lemma===state.filters.paradigmModel:p.stem===state.filters.paradigmModel))&&(p.kind==='noun'||((state.filters.verbSystem==='all'||p.system===state.filters.verbSystem)&&(state.filters.verbVoice==='all'||p.voice===state.filters.verbVoice)&&(state.filters.verbGroup==='all'||p.group===state.filters.verbGroup))));}
-function rootPool(){return FORMATIONS.filter(q=>state.filters.rootGroup==='all'||q.group===state.filters.rootGroup);}
+function rootPool(){return FORMATIONS;}
 function compoundPool(){return COMPOUNDS.filter(q=>state.filters.compoundType==='all'||q.types.includes(state.filters.compoundType));}
-function preverbPool(){return PREVERBS.filter(q=>state.filters.preverbGroup==='all'||q.group===state.filters.preverbGroup);}
-function currentSession(){const p=page(),t=state.tabs[p];if(p==='sandhi')return session('sandhi',flashDeck(state.filters.sandhi));if(p==='paradigms'&&t==='fill')return session('paradigms-'+state.filters.paradigmKind,nounPool());if(p==='paradigms'&&t==='parse')return session('parse',PARSE_QUESTIONS.filter(q=>state.filters.parseKind==='all'||q.kind===state.filters.parseKind));if(p==='roots'&&t==='practice')return session('roots',rootPool());if(p==='roots'&&t==='preverbs')return session('preverbs',preverbPool());if(p==='compounds'&&t!=='guide')return session('compounds-'+t,compoundPool());if(p==='nala'&&t==='vocabulary')return session('vocabulary',NALA_VOCAB);return null;}
+function currentSession(){const p=page(),t=state.tabs[p];if(p==='sandhi')return session('sandhi',flashDeck(state.filters.sandhi));if(p==='paradigms'&&t==='fill')return session('paradigms-'+state.filters.paradigmKind,nounPool());if(p==='paradigms'&&t==='parse')return session('parse',PARSE_QUESTIONS.filter(q=>state.filters.parseKind==='all'||q.kind===state.filters.parseKind));if(p==='roots'&&t==='practice')return session('roots',rootPool());if(p==='compounds'&&t!=='guide')return session('compounds-'+t,compoundPool());if(p==='nala'&&t==='vocabulary')return session('vocabulary',NALA_VOCAB);return null;}
 function flash(s,kind){
  if(!s.q)return complete(s);
  const a=attempt(s),q=s.q;
@@ -78,25 +80,12 @@ function renderParse(){
 function renderParadigms(){return head('Paradigms','paradigms',[['fill','Whole paradigms'],['parse','Random parsing']])+(state.tabs.paradigms==='parse'?renderParse():renderFill());}
 
 function renderRoots(){
- let html=head('Root formations','roots',[['practice','Stem practice'],['preverbs','Preverbs'],['rules','Formation rules']]);
- if(state.tabs.roots==='preverbs'){
-  const s=session('preverbs',preverbPool());
-  return html+`<div class="toolbar">${select('preverbGroup','Cards',[['all','Preverbs and prefixes'],['preverb','Preverbs only'],['prefix','Noun / adjective prefixes']])}</div>`+flash(s,'preverb')+`<details class="notation"><summary>All preverbs and prefixes</summary><div class="table-scroll"><table class="rule-table"><thead><tr><th>Form</th><th>Common meaning</th></tr></thead><tbody>${PREVERBS.map(x=>`<tr><td>${esc(x.form)}</td><td>${esc(x.meaning)}</td></tr>`).join('')}</tbody></table></div></details>`+links([['Preverbs handout','sources/preverbs.pdf']]);
- }
- html+=`<div class="toolbar">${select('rootGroup','Formation',[['all','Present and passive'],['present','Present'],['passive','Passive']])}</div>`;
+ const html=head('Passive formation','roots',[['practice','Root → passive'],['rules','Rules']]);
  if(state.tabs.roots==='rules'){
-  const rules=STEM_RULES.filter(x=>state.filters.rootGroup==='all'||x.group===state.filters.rootGroup);
-  let section='';
-  const rows=rules.map(x=>{
-   const group=x.group==='present'?'Present stems':x.origin==='course'?'Passive · other course forms':'Passive · root types';
-   const heading=group!==section?`<tr><th colspan="3">${group}</th></tr>`:'';section=group;
-   return heading+`<tr><td>${esc(x.label)}</td><td>${esc(x.rule)}</td><td>${esc(x.example)}</td></tr>`;
-  }).join('');
-  const passive=state.filters.rootGroup!=='present';
-  return html+(passive?`<p class="tiny">Passive: root form + ya + middle ending.</p>`:'')+`<div class="table-scroll"><table class="rule-table"><thead><tr><th>Type</th><th>Formation rule</th><th>Example</th></tr></thead><tbody>${rows}</tbody></table></div>`+(passive?`<details class="notation"><summary>Root-shape notation</summary><dl>${PASSIVE_NOTATION.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`:'')+`<div class="note-block"><strong>Imperfect:</strong> preverb + augment + stem + ending.<br/><span class="serif">abhi + a + gacchat → abhyagacchat</span></div>`;
+  return html+`<p class="tiny">Root form + ya + middle ending.</p><div class="table-scroll"><table class="rule-table"><thead><tr><th>Root type</th><th>Formation rule</th><th>Example</th></tr></thead><tbody>${STEM_RULES.map(x=>`<tr><td>${esc(x.label)}</td><td>${esc(x.rule)}</td><td>${esc(x.example)}</td></tr>`).join('')}</tbody></table></div><details class="notation"><summary>Root-shape notation</summary><dl>${PASSIVE_NOTATION.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`;
  }
- const s=session('roots',rootPool());if(!s.q)return html+complete(s,'stem formations');const q=s.q,a=attempt(s);
- return html+progress(s)+`<section class="panel"><div class="panel-head"><p class="eyebrow">${q.group.toUpperCase()} STEM</p><span class="tag">${esc(q.label)}</span></div><div class="root-prompt">${q.inputKind==='stem'?'':'√'}${esc(q.root)}</div><p class="center-note">Include the stem-final vowel.</p><label class="sr-only" for="single-answer">${q.group} stem</label><input id="single-answer" class="single-input" type="text" data-single-answer value="${esc(a.value)}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the stem">${keyboard()}${a.checked?`<div class="feedback ${a.passed?'good':'bad'}" role="status">${a.passed?'Correct stem.':'Not quite. Check the grade, stem suffix, and vowel lengths.'}${a.passed?`<p class="serif">${esc(q.rule)}</p>`:''}</div>`:''}${a.revealed?`<div class="feedback"><span class="serif">${q.inputKind==='stem'?'':'√'}${esc(q.root)} → ${esc(q.answers.map(x=>x+'-').join(' / '))}</span><p>${esc(q.rule)}</p></div>`:''}<div class="actions">${btn(a.passed||a.revealed?'Next root →':'Check stem','check','primary')}${btn('Show answer','reveal','subtle')}${btn('Skip →','skip','subtle push')}</div>${hint()}</section><div class="under-panel">${btn('New round','reset','subtle')}</div>`;
+ const s=session('roots',rootPool());if(!s.q)return html+complete(s,'passive stems');const q=s.q,a=attempt(s);
+ return html+progress(s)+`<section class="panel"><div class="panel-head"><p class="eyebrow">PASSIVE STEM</p><span class="tag">${esc(q.label)}</span></div><div class="root-prompt">√${esc(q.root)}</div><p class="center-note">Include the stem-final vowel.</p><label class="sr-only" for="single-answer">Passive stem</label><input id="single-answer" class="single-input" type="text" data-single-answer value="${esc(a.value)}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type the passive stem">${keyboard()}${a.checked?`<div class="feedback ${a.passed?'good':'bad'}" role="status">${a.passed?'Correct passive stem.':'Not quite. Check the root change and -ya-.'}${a.passed?`<p class="serif">${esc(q.rule)}</p>`:''}</div>`:''}${a.revealed?`<div class="feedback"><span class="serif">√${esc(q.root)} → ${esc(q.answers.map(x=>x+'-').join(' / '))}</span><p>${esc(q.rule)}</p></div>`:''}<div class="actions">${btn(a.passed||a.revealed?'Next root →':'Check passive stem','check','primary')}${btn('Show answer','reveal','subtle')}${btn('Skip →','skip','subtle push')}</div></section><div class="under-panel">${btn('New round','reset','subtle')}</div>`;
 }
 
 function renderCompoundGuide(){return `<div class="note-block"><strong>Three families:</strong> copulative, determinative, and possessive. Determinatives divide into dependent tatpuruṣas and descriptive karmadhārayas.</div><div class="guide-grid">${COMPOUND_TYPES.map(t=>`<article class="guide-card"><span class="family">${t.family}</span><h2>${t.name}</h2><div class="relation">${esc(t.relation)}</div><p>${esc(t.formation)}</p><div class="example">${esc(t.example)}<p>${esc(t.meaning)}</p></div></article>`).join('')}</div><h2 class="section-title">Build, then interpret</h2><div class="note-block"><strong>1.</strong> Combine the member stems and apply sandhi.<br/><strong>2.</strong> Inflect the whole compound. Usually only the last member takes the external case ending.<br/><strong>3.</strong> Decide whether the compound names its final head or describes an outside possessor. Classical stem shapes alone do not identify the type.<br/><br/>A bahuvrīhi can be based on a determinative: <span class="serif">saṃyata-indriya-</span> has a karmadhāraya base; <span class="serif">prajā-kāma-</span> has a tatpuruṣa base.<br/><br/>For nested compounds, start at the end and work backwards: <span class="serif">manu-ja-indra-</span>; <span class="serif">jarā-maraṇa-mokṣa-</span>, “freedom from old age and death,” has a dvandva inside a tatpuruṣa.</div><h2 class="section-title">Nala examples</h2><input class="search" type="search" data-search="compounds" placeholder="Find a compound, meaning, or type" aria-label="Search compound examples"><div class="table-scroll" style="margin-top:15px"><table class="rule-table"><thead><tr><th>Compound</th><th>Meaning and type</th></tr></thead><tbody id="compound-reference">${compoundRows(COMPOUNDS)}</tbody></table></div>`;}
@@ -129,7 +118,7 @@ function render(focus=false){
  app.innerHTML=({sandhi:renderSandhi,paradigms:renderParadigms,roots:renderRoots,compounds:renderCompounds,nala:renderNala})[page()]();
  const restart=app.querySelector('.under-panel [data-action=reset]');
  if(restart){restart.textContent='↻';restart.className='round-reset';restart.setAttribute('aria-label','Restart this set');restart.title='Restart this set';app.querySelector('.page-title').append(restart);app.querySelector('.under-panel').remove();}
- document.title=({sandhi:'Sandhi rules',paradigms:'Paradigms',roots:'Root formations',compounds:'Compounds',nala:'Nala 1–7'})[page()]+' · Sanskrit study';
+ document.title=({sandhi:'Sandhi rules',paradigms:'Paradigms',roots:'Passive formation',compounds:'Compounds',nala:'Nala 1–7'})[page()]+' · Sanskrit study';
  save();
  if(focus){const first=app.querySelector('input[type=text]');if(first){first.focus({preventScroll:true});lastInput=first;}}
 }
@@ -144,7 +133,7 @@ function check(){
  render();
  const wrong=app.querySelector('input.wrong, fieldset.wrong input');if(wrong){wrong.focus({preventScroll:true});lastInput=wrong;}else if(!a.passed){const one=$('#single-answer');one?.focus({preventScroll:true});lastInput=one;}
 }
-function isFlash(){return (page()==='sandhi'&&state.tabs.sandhi==='cards')||(page()==='roots'&&state.tabs.roots==='preverbs')||(page()==='compounds'&&state.tabs.compounds==='cards')||(page()==='nala'&&state.tabs.nala==='vocabulary');}
+function isFlash(){return (page()==='sandhi'&&state.tabs.sandhi==='cards')||(page()==='compounds'&&state.tabs.compounds==='cards')||(page()==='nala'&&state.tabs.nala==='vocabulary');}
 function flip(){const s=currentSession();if(!s?.q)return;const a=attempt(s);a.revealed=!a.revealed;render();}
 function reset(){const s=currentSession();if(!s)return;const ids=s.items.map(x=>x.id);s.d.learned=resetCards(ids,s.d.learned);s.d.queue=[];delete state.attempts[s.key];render(true);}
 function showGloss(entries,title='Vocabulary'){$('#vocab-title').textContent=title;$('#vocab-content').innerHTML=glossaryRows(entries);$('#vocab-dialog').showModal();}

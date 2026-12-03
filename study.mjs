@@ -1,4 +1,4 @@
-import {NOUNS,VERB_STEMS,VERB_ENDINGS,CASES,NUMBERS,SYSTEMS} from './content.mjs?v=20261130-passive-types';
+import {NOUNS,VERB_STEMS,VERB_ENDINGS,CASES,NUMBERS,SYSTEMS} from './content.mjs?v=20261203-passive-only';
 export {pendingQueue,reviewCard,resetCards} from './flash-review.mjs';
 export function normalize(value){return String(value??'').normalize('NFC').trim().toLocaleLowerCase().replace(/[‐‑–—−]/g,'-').replace(/\s+/g,' ');}
 export function normalizeStem(value){return normalize(value).replace(/[-\s]+/g,'').replace(/^√/,'');}

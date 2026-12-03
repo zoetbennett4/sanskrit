@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NOUNS,PREVERBS,COMPOUNDS,NALA_VOCAB,FORMATIONS} from '../content.mjs';
+import {NOUNS,PREVERBS,COMPOUNDS,NALA_VOCAB} from '../content.mjs';
 import {PARADIGMS,PARSE_QUESTIONS,augment,assessParadigm,assessParse,featureTargets,answersMatch,pendingQueue,reviewCard,resetCards} from '../study.mjs';
 import {FLASHCARDS} from '../flashcards.mjs';
 import {NALA_VERSES,vocabularyFor} from '../nala.mjs';
@@ -74,7 +74,6 @@ test('the complete preverb sheet is present',()=>{
  assert.equal(PREVERBS.filter(x=>x.group==='prefix').length,3);
  assert.match(PREVERBS.find(x=>x.form==='abhi').meaning,/hostile/);
  assert.match(PREVERBS.find(x=>x.form==='upa').meaning,/friendly/);
- assert.ok(FORMATIONS.some(x=>x.group==='passive'&&x.root==='śās'&&x.answers.includes('śiṣya')));
 });
 test('compound labels follow the supplied handout, including alternatives and nested bases',()=>{
  assert.equal(COMPOUNDS.length,75);
