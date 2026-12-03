@@ -39,3 +39,17 @@
 .sandhi-notes{font:13px/1.65 var(--sans);color:var(--muted);margin-top:10px}
 .sandhi-notes p{margin:4px 0}
 .rule-table .sandhi-notes{font-size:12px;margin-top:5px}
+
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.paradigm-chart{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:12px}
+.paradigm-chart h2{font:17px/1.4 var(--serif);margin:0 0 3px}
+.chart-meta{font:11px/1.6 var(--sans);color:var(--muted);margin:0 0 9px}
+.chart-scroll{overflow-x:auto}
+.chart-table{width:100%;min-width:410px;border-collapse:collapse;text-align:left}
+.chart-table th{font:11px/1.5 var(--sans);color:var(--muted);font-weight:500;padding:6px 7px}
+.chart-table thead{background:var(--pale)}
+.chart-table tbody tr{border-top:1px solid var(--line)}
+.chart-table tbody th{width:94px}
+.chart-table td{font:16px/1.5 var(--serif);padding:6px 7px;vertical-align:top}
+@media(max-width:1100px){.chart-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:740px){.paradigm-chart{padding:10px}.chart-table th{padding:5px}.chart-table td{padding:5px;font-size:15px}}
