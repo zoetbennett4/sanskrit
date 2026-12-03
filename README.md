@@ -13,3 +13,5 @@ Passive formation is limited to the 25 root examples and 14 rules in W6 C1 (11-4
 Paradigms includes Whole paradigms, Random parsing, and Charts. Charts displays the complete noun and verb tables from the same paradigm data, including accepted alternative forms, with its own filters for browsing without changing practice settings or progress.
 
 Sandhi cards use short sound-change statements and plain wording for the conditions, following the professor’s summarized handout. All 55 existing card IDs are retained. Longer restrictions appear beneath the answer; no word examples are added.
+
+Noun reference charts run from a-stems through the vowel-stem models, ending with pitṛ (masculine kinship), mātṛ (feminine kinship), and kartṛ (agent). Repeated kinship and agent models are omitted from Charts.

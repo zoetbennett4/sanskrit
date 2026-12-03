@@ -79,11 +79,14 @@ function renderParse(){
 }
 function renderCharts(){
  const kind=state.filters.chartKind;
- const models=kind==='noun'?NOUNS.map(n=>[n.stem,`${n.stem}- · ${n.gender}`]):VERB_STEMS.map(v=>[v.stem,`${v.stem}- (√${v.root})`]);
+ const nounOrder=['deva','phala','senā','agni','mati','vāri','nadī','bhānu','dhenu','madhu','pitṛ','mātṛ','kartṛ'];
+ const pool=kind==='noun'?nounOrder.map(id=>PARADIGMS.find(p=>p.id===`n-${id}`)):PARADIGMS.filter(p=>p.kind==='verb');
+ const models=kind==='noun'?pool.map(n=>[n.stem,`${n.stem}- · ${n.gender}`]):VERB_STEMS.map(v=>[v.stem,`${v.stem}- (√${v.root})`]);
+ if(state.filters.chartModel!=='all'&&!models.some(([id])=>id===state.filters.chartModel))state.filters.chartModel='all';
  let toolbar=`<div class="toolbar">${select('chartKind','Forms',[['noun','Nouns'],['verb','Verbs']])}${select('chartModel','Stem',[['all','All stems'],...models])}`;
  if(kind==='verb')toolbar+=select('chartSystem','Tense / mood',[['all','All four'],...SYSTEMS.map(x=>[x,SYSTEM_LABELS[x]])])+select('chartVoice','Voice',[['all','All voices'],...Object.entries(VOICE_LABELS)]);
  toolbar+='</div>';
- const charts=PARADIGMS.filter(p=>p.kind===kind&&(state.filters.chartModel==='all'||p.stem===state.filters.chartModel)&&(kind==='noun'||((state.filters.chartSystem==='all'||p.system===state.filters.chartSystem)&&(state.filters.chartVoice==='all'||p.voice===state.filters.chartVoice))));
+ const charts=pool.filter(p=>(state.filters.chartModel==='all'||p.stem===state.filters.chartModel)&&(kind==='noun'||((state.filters.chartSystem==='all'||p.system===state.filters.chartSystem)&&(state.filters.chartVoice==='all'||p.voice===state.filters.chartVoice))));
  if(!charts.length)return toolbar+`<section class="empty"><h2>No matching charts.</h2>${btn('Clear filters','clear-chart-filters','primary')}</section>`;
  return toolbar+`<div class="chart-grid">${charts.map(p=>{
   const rows=kind==='noun'?CASE_LABELS:['1st person','2nd person','3rd person'];
