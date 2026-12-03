@@ -88,7 +88,7 @@ function renderCharts(){
  return toolbar+`<div class="chart-grid">${charts.map(p=>{
   const rows=kind==='noun'?CASE_LABELS:['1st person','2nd person','3rd person'];
   const description=kind==='noun'?`${p.gender} · ${p.meaning}`:`√${p.lemma} · ${SYSTEM_LABELS[p.system]} · ${VOICE_LABELS[p.voice]}`;
-  return `<section class="paradigm-chart"><h2 id="chart-${esc(p.id)}">${esc(p.stem)}-</h2><p class="chart-meta">${esc(description)}</p><div class="chart-scroll"><table class="chart-table" aria-labelledby="chart-${esc(p.id)}"><thead><tr><th scope="col">${kind==='noun'?'Case':'Person'}</th>${NUMBERS.map(x=>`<th scope="col">${cap(x)}</th>`).join('')}</tr></thead><tbody>${p.forms.map((row,r)=>`<tr><th scope="row">${rows[r]}</th>${row.map(valid=>`<td>${esc(valid.join(' / '))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  return `<section class="paradigm-chart"><h2 id="chart-${esc(p.id)}">${esc(p.stem)}-</h2><p class="chart-meta">${esc(description)}</p><div class="chart-scroll"><table class="chart-table" aria-labelledby="chart-${esc(p.id)}"><thead><tr><th scope="col">${kind==='noun'?'Case':'Person'}</th>${NUMBERS.map(x=>`<th scope="col">${cap(x)}</th>`).join('')}</tr></thead><tbody>${p.forms.map((row,r)=>`<tr><th scope="row">${rows[r]}</th>${row.map(valid=>`<td>${esc([...new Set(valid)].join(' / '))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
  }).join('')}</div>`;
 }
 function renderParadigms(){return head('Paradigms','paradigms',[['fill','Whole paradigms'],['parse','Random parsing'],['charts','Charts']])+(state.tabs.paradigms==='charts'?renderCharts():state.tabs.paradigms==='parse'?renderParse():renderFill());}
