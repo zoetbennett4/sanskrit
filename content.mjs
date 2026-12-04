@@ -31,7 +31,7 @@ export const VERB_ENDINGS={
  optative:{active:[['eyam','eva','ema'],['es','etam','eta'],['et','etām','eyus']],middle:[['eya','evahi','emahi'],['ethās','eyāthām','edhvam'],['eta','eyātām','eran']]}
 };
 export const VERB_STEMS=[
- {id:'vad',root:'vad',stem:'vada',group:'a',voices:['active'],meaning:'speak'},
+ {id:'vad',root:'vad',stem:'vada',group:'a',voices:['active','middle'],meaning:'speak'},
  {id:'bhū',root:'bhū',stem:'bhava',group:'a',voices:['active'],meaning:'be, become'},
  {id:'gam',root:'gam',stem:'gaccha',group:'a',voices:['active'],meaning:'go'},
  {id:'kṣip',root:'kṣip',stem:'kṣipa',group:'a',voices:['active'],meaning:'throw'},
@@ -43,6 +43,7 @@ export const VERB_STEMS=[
  {id:'div',root:'div',stem:'dīvya',group:'ya',voices:['active'],meaning:'play'},
  {id:'yudh',root:'yudh',stem:'yudhya',group:'ya',voices:['middle'],meaning:'fight'},
  {id:'cur',root:'cur',stem:'coraya',group:'aya',voices:['active','middle'],meaning:'steal'},
+ {id:'vad-passive',root:'vad',stem:'udya',group:'passive',voices:['passive'],meaning:'be said'},
  {id:'kṛ-passive',root:'kṛ',stem:'kriya',group:'passive',voices:['passive'],meaning:'be made'},
  {id:'gam-passive',root:'gam',stem:'gamya',group:'passive',voices:['passive'],meaning:'be gone to'},
  {id:'nī-passive',root:'nī',stem:'nīya',group:'passive',voices:['passive'],meaning:'be led'},

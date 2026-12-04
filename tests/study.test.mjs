@@ -92,3 +92,13 @@ test('all seven assigned verses and every clickable word have supplied vocabular
  assert.equal(vocabularyFor('cāprajaḥ').length,2);
  assert.equal(vocabularyFor('toṣayām')[0].meaning.includes('periphrastic perfect'),true);
 });
+
+test('vad has active, middle, and handout-based passive paradigms in all four systems',()=>{
+ const thirdSingular={present:['vadati','vadate','udyate'],imperfect:['avadat','avadata','audyata'],imperative:['vadatu','vadatām','udyatām'],optative:['vadet','vadeta','udyeta']};
+ for(const [system,forms]of Object.entries(thirdSingular))for(const [i,voice]of ['active','middle','passive'].entries()){
+  const p=PARADIGMS.find(p=>p.kind==='verb'&&p.lemma==='vad'&&p.system===system&&p.voice===voice);
+  assert.ok(p,system+' '+voice);assert.equal(p.forms[2][0][0],forms[i]);
+ }
+ const q=PARSE_QUESTIONS.find(q=>q.kind==='verb'&&q.lemma==='vad'&&q.form==='vadate');
+ assert.deepEqual(q.analyses,[{person:'3',number:'singular',system:'present',voice:'middle'}]);
+});

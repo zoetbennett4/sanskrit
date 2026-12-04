@@ -1,7 +1,7 @@
 import {decodeTransfer,mergeProgress} from './progress-transfer.mjs';
-import {CASES,CASE_LABELS,NUMBERS,SYSTEMS,SYSTEM_LABELS,VOICE_LABELS,NOUNS,VERB_STEMS,FORMATIONS,STEM_RULES,PASSIVE_NOTATION,COMPOUND_TYPES,COMPOUNDS,NALA_VOCAB} from './content.mjs?v=20261203-passive-only';
+import {CASES,CASE_LABELS,NUMBERS,SYSTEMS,SYSTEM_LABELS,VOICE_LABELS,NOUNS,VERB_STEMS,FORMATIONS,STEM_RULES,PASSIVE_NOTATION,COMPOUND_TYPES,COMPOUNDS,NALA_VOCAB} from './content.mjs?v=20261204-vad-voices';
 import {FLASHCARDS,FLASH_GROUPS,flashDeck} from './flashcards.mjs?v=readable-sandhi-2';
-import {PARADIGMS,PARSE_QUESTIONS,assessParadigm,featureOptions,featureTargets,assessParse,answersMatch,normalizeStem,pendingQueue,reviewCard,resetCards} from './study.mjs?v=20261203-passive-only';
+import {PARADIGMS,PARSE_QUESTIONS,assessParadigm,featureOptions,featureTargets,assessParse,answersMatch,normalizeStem,pendingQueue,reviewCard,resetCards} from './study.mjs?v=20261204-vad-voices';
 import {NALA_VERSES,vocabularyFor} from './nala.mjs';
 
 const $=s=>document.querySelector(s),app=$('#app');
@@ -36,7 +36,7 @@ function links(){return '';}
 function notation(){return `<details class="notation"><summary>Sound groups</summary><dl><dt>Voiced sounds</dt><dd>All vowels; g/gh, j/jh, ḍ/ḍh, d/dh, b/bh; the nasals; y, r, l, v and h.</dd><dt>Voiceless sounds</dt><dd>k/kh, c/ch, ṭ/ṭh, t/th, p/ph, ś, ṣ and s.</dd><dt>Nasals</dt><dd>ṅ, ñ, ṇ, n, m.</dd></dl></details>`;}
 function sandhiNotes(q){return q.notes?.length?`<div class="sandhi-notes">${q.notes.map(note=>`<p>${esc(note)}</p>`).join('')}</div>`:'';}
 
-function nounPool(){return PARADIGMS.filter(p=>p.kind===state.filters.paradigmKind&&(state.filters.paradigmModel==='all'||(p.kind==='noun'?p.lemma===state.filters.paradigmModel:p.stem===state.filters.paradigmModel))&&(p.kind==='noun'||((state.filters.verbSystem==='all'||p.system===state.filters.verbSystem)&&(state.filters.verbVoice==='all'||p.voice===state.filters.verbVoice)&&(state.filters.verbGroup==='all'||p.group===state.filters.verbGroup))));}
+function nounPool(){return PARADIGMS.filter(p=>p.kind===state.filters.paradigmKind&&(state.filters.paradigmModel==='all'||p.lemma===state.filters.paradigmModel)&&(p.kind==='noun'||((state.filters.verbSystem==='all'||p.system===state.filters.verbSystem)&&(state.filters.verbVoice==='all'||p.voice===state.filters.verbVoice)&&(state.filters.verbGroup==='all'||p.group===state.filters.verbGroup))));}
 function rootPool(){return FORMATIONS;}
 function compoundPool(){return COMPOUNDS.filter(q=>state.filters.compoundType==='all'||q.types.includes(state.filters.compoundType));}
 function currentSession(){const p=page(),t=state.tabs[p];if(p==='sandhi')return session('sandhi',flashDeck(state.filters.sandhi));if(p==='paradigms'&&t==='fill')return session('paradigms-'+state.filters.paradigmKind,nounPool());if(p==='paradigms'&&t==='parse')return session('parse',PARSE_QUESTIONS.filter(q=>state.filters.parseKind==='all'||q.kind===state.filters.parseKind));if(p==='roots'&&t==='practice')return session('roots',rootPool());if(p==='compounds'&&t!=='guide')return session('compounds-'+t,compoundPool());if(p==='nala'&&t==='vocabulary')return session('vocabulary',NALA_VOCAB);return null;}
@@ -54,12 +54,25 @@ function renderSandhi(){
  const s=session('sandhi',flashDeck(state.filters.sandhi));
  return head('Sandhi rules','sandhi',[['cards','Flashcards'],['rules','All rules']])+`<div class="toolbar">${select('sandhi','Rule group',Object.entries(FLASH_GROUPS))}</div>`+(state.tabs.sandhi==='rules'?`<div class="table-scroll"><table class="rule-table"><thead><tr><th>Rule</th></tr></thead><tbody>${s.items.map(q=>`<tr><td>${esc(q.back)}${sandhiNotes(q)}</td></tr>`).join('')}</tbody></table></div>`:flash(s,'sandhi'))+notation();
 }
+function verbModelOptions(voice){
+ const models=VERB_STEMS.filter(v=>voice==='all'||v.voices.includes(voice));
+ return [...new Set(models.map(v=>v.root))].map(root=>[root,`√${root} · ${models.filter(v=>v.root===root).map(v=>v.stem+'-').join(' / ')}`]);
+}
+function normalizeVerbModel(key,options){
+ const value=state.filters[key];if(value==='all')return;
+ const root=VERB_STEMS.find(v=>v.stem===value)?.root||value;
+ state.filters[key]=options.some(([id])=>id===root)?root:'all';
+}
 function renderFill(){
- const s=session('paradigms-'+state.filters.paradigmKind,nounPool());
  const kind=state.filters.paradigmKind;
- const stems=kind==='noun'?NOUNS.map(n=>[n.stem,`${n.stem}- · ${n.gender}`]):VERB_STEMS.map(v=>[v.stem,`${v.stem}- (√${v.root})`]);
- let toolbar=`<div class="toolbar">${select('paradigmKind','Practice',[['noun','Nouns'],['verb','Verbs']])}${select('paradigmModel','Stem',[['all','Random stem'],...stems])}`;
- if(kind==='verb')toolbar+=select('verbSystem','Tense / mood',[['all','All four'],...SYSTEMS.map(x=>[x,SYSTEM_LABELS[x]])])+select('verbVoice','Voice',[['all','All voices'],...Object.entries(VOICE_LABELS)]);
+ const stems=kind==='noun'?NOUNS.map(n=>[n.stem,`${n.stem}- · ${n.gender}`]):verbModelOptions(state.filters.verbVoice);
+ if(kind==='verb')normalizeVerbModel('paradigmModel',stems);
+ if(state.filters.paradigmModel!=='all'&&!stems.some(([id])=>id===state.filters.paradigmModel))state.filters.paradigmModel='all';
+ const s=session('paradigms-'+kind,nounPool());
+ let toolbar=`<div class="toolbar">${select('paradigmKind','Practice',[['noun','Nouns'],['verb','Verbs']])}`;
+ if(kind==='verb')toolbar+=select('verbVoice','Voice',[['all','All voices'],...Object.entries(VOICE_LABELS)]);
+ toolbar+=select('paradigmModel',kind==='noun'?'Stem':'Root',[['all',kind==='noun'?'Random stem':'Random root'],...stems]);
+ if(kind==='verb')toolbar+=select('verbSystem','Tense / mood',[['all','All four'],...SYSTEMS.map(x=>[x,SYSTEM_LABELS[x]])]);
  toolbar+='</div>';
  if(!s.items.length)return toolbar+`<section class="empty"><h2>No matching paradigms.</h2><p>Choose another voice, tense, or stem.</p>${btn('Clear filters','clear-filters','primary')}</section>`;
  if(!s.q)return toolbar+complete(s,'these paradigms');
@@ -81,12 +94,15 @@ function renderCharts(){
  const kind=state.filters.chartKind;
  const nounOrder=['deva','phala','senā','agni','mati','vāri','nadī','bhānu','dhenu','madhu','pitṛ','mātṛ','kartṛ'];
  const pool=kind==='noun'?nounOrder.map(id=>PARADIGMS.find(p=>p.id===`n-${id}`)):PARADIGMS.filter(p=>p.kind==='verb');
- const models=kind==='noun'?pool.map(n=>[n.stem,`${n.stem}- · ${n.gender}`]):VERB_STEMS.map(v=>[v.stem,`${v.stem}- (√${v.root})`]);
+ const models=kind==='noun'?pool.map(n=>[n.stem,`${n.stem}- · ${n.gender}`]):verbModelOptions(state.filters.chartVoice);
+ if(kind==='verb')normalizeVerbModel('chartModel',models);
  if(state.filters.chartModel!=='all'&&!models.some(([id])=>id===state.filters.chartModel))state.filters.chartModel='all';
- let toolbar=`<div class="toolbar">${select('chartKind','Forms',[['noun','Nouns'],['verb','Verbs']])}${select('chartModel','Stem',[['all','All stems'],...models])}`;
- if(kind==='verb')toolbar+=select('chartSystem','Tense / mood',[['all','All four'],...SYSTEMS.map(x=>[x,SYSTEM_LABELS[x]])])+select('chartVoice','Voice',[['all','All voices'],...Object.entries(VOICE_LABELS)]);
+ let toolbar=`<div class="toolbar">${select('chartKind','Forms',[['noun','Nouns'],['verb','Verbs']])}`;
+ if(kind==='verb')toolbar+=select('chartVoice','Voice',[['all','All voices'],...Object.entries(VOICE_LABELS)]);
+ toolbar+=select('chartModel',kind==='noun'?'Stem':'Root',[['all',kind==='noun'?'All stems':'All roots'],...models]);
+ if(kind==='verb')toolbar+=select('chartSystem','Tense / mood',[['all','All four'],...SYSTEMS.map(x=>[x,SYSTEM_LABELS[x]])]);
  toolbar+='</div>';
- const charts=pool.filter(p=>(state.filters.chartModel==='all'||p.stem===state.filters.chartModel)&&(kind==='noun'||((state.filters.chartSystem==='all'||p.system===state.filters.chartSystem)&&(state.filters.chartVoice==='all'||p.voice===state.filters.chartVoice))));
+ const charts=pool.filter(p=>(state.filters.chartModel==='all'||(kind==='noun'?p.stem:p.lemma)===state.filters.chartModel)&&(kind==='noun'||((state.filters.chartSystem==='all'||p.system===state.filters.chartSystem)&&(state.filters.chartVoice==='all'||p.voice===state.filters.chartVoice))));
  if(!charts.length)return toolbar+`<section class="empty"><h2>No matching charts.</h2>${btn('Clear filters','clear-chart-filters','primary')}</section>`;
  return toolbar+`<div class="chart-grid">${charts.map(p=>{
   const rows=kind==='noun'?CASE_LABELS:['1st person','2nd person','3rd person'];
