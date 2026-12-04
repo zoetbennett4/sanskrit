@@ -2,7 +2,10 @@ import {ATHEMATIC_PARADIGMS} from './athematic.mjs?v=20261204-all-course-voices'
 import {PASSIVE_RULES,PASSIVE_FORMATIONS} from './passive.mjs?v=20261203-handout-only';
 export {PASSIVE_NOTATION} from './passive.mjs?v=20261203-handout-only';
 import { NOUN_BASE } from './reference-data.mjs';
-export {COMPOUNDS,PREVERBS,NALA_VOCAB} from './handout-data.mjs';
+import {COMPOUNDS as SOURCE_COMPOUNDS} from './handout-data.mjs';
+import {COMPOUND_EXPANSIONS} from './compound-expansions.mjs?v=20261204-endings-vigraha';
+export {PREVERBS,NALA_VOCAB} from './handout-data.mjs';
+export const COMPOUNDS=SOURCE_COMPOUNDS.map(q=>({...q,expansions:COMPOUND_EXPANSIONS[q.id]}));
 export const CASES=['nominative','accusative','instrumental','dative','ablative','genitive','locative','vocative'];
 export const CASE_LABELS=['Nominative','Accusative','Instrumental','Dative','Ablative','Genitive','Locative','Vocative'];
 export const NUMBERS=['singular','dual','plural'];

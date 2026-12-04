@@ -41,6 +41,9 @@
 .rule-table .sandhi-notes{font-size:12px;margin-top:5px}
 
 .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.compound-vigraha{font:20px/1.7 var(--serif);color:var(--green);margin:10px 0;overflow-wrap:anywhere}
+.compound-vigraha small{display:block;font:10px/1.5 var(--sans);color:var(--muted);margin-bottom:3px}
+.feedback .compound-vigraha,.rule-table .compound-vigraha{font-size:16px}
 .paradigm-chart{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:12px}
 .paradigm-chart h2{font:17px/1.4 var(--serif);margin:0 0 3px}
 .chart-meta{font:11px/1.6 var(--sans);color:var(--muted);margin:0 0 9px}
