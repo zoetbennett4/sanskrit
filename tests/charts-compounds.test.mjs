@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COMPOUNDS,SYSTEMS,VOICE_LABELS} from '../content.mjs';
 import {COMPOUNDS as SOURCE_COMPOUNDS} from '../handout-data.mjs';
-import {PARADIGMS} from '../study.mjs';
-import {endingCharts} from '../verb-endings.mjs';
+import {PARADIGMS,assessParadigm} from '../study.mjs';
+import {endingCharts,combinedEndingCharts} from '../verb-endings.mjs';
+import {endingPracticeParadigm} from '../paradigm-endings.mjs';
 
 const expansion=(form,type)=>COMPOUNDS.find(q=>q.form===form).expansions.find(x=>!type||x.type===type).text;
 
@@ -68,4 +69,50 @@ test('VIII–IX endings remain distinct while passives always use thematic middl
  assert.deepEqual(get('imperative','active').forms[1][0],['∅ (VIII)','-āna (IX)','-hi (IX)']);
  for(const c of endingCharts({voice:'passive'}))assert.deepEqual(get(c.system,'passive').forms,c.forms);
  assert.equal(get('present','passive').stemLabel,'ya-stems');
+});
+
+test('reference comparison combines middle/passive without losing the athematic differences',()=>{
+ const charts=combinedEndingCharts();
+ assert.equal(charts.length,8);
+ for(const system of SYSTEMS){
+  const combined=charts.find(c=>c.system===system&&c.voice==='middle-passive');
+  assert.deepEqual(combined.forms,endingCharts({system,voice:'middle'})[0].forms);
+ }
+ const present=combinedEndingCharts({stemType:'athematic',system:'present',voice:'middle-passive'});
+ assert.equal(present.length,1);
+ assert.deepEqual(present[0].forms[0][0],['-e']);
+ assert.deepEqual(present[0].forms[1][0],['-se','-ase']);
+ assert.deepEqual(present[0].forms[2][2],['-ate','-ante']);
+ assert.equal(combinedEndingCharts({voice:'active'}).length,4);
+});
+test('endings practice covers every existing model without changing full-form answers',()=>{
+ for(const p of PARADIGMS){
+  const snapshot=structuredClone(p),short=endingPracticeParadigm(p);
+  assert.equal(short.forms.length,p.forms.length);
+  assert.notEqual(short.id,p.id);
+  for(const row of short.forms)for(const cell of row)assert.ok(cell.length&&cell.every(x=>x==='∅'||x.startsWith('-')));
+  assert.equal(assessParadigm(short,short.forms.flatMap(row=>row.map(cell=>cell[0].replace(/^-/u,'')))).complete,true,p.id);
+  assert.equal(assessParadigm(short,[]).complete,false);
+  assert.deepEqual(p,snapshot);
+ }
+ const noun=id=>endingPracticeParadigm(PARADIGMS.find(p=>p.id===id));
+ assert.deepEqual(noun('n-deva').forms[0],[['-as'],['-au'],['-ās']]);
+ assert.deepEqual(noun('n-mati').forms[3][0],['-aye','-yai']);
+ assert.deepEqual(noun('n-kartṛ').forms[1][0],['-āram']);
+ assert.deepEqual(noun('n-pitṛ').forms[1][0],['-aram']);
+ assert.deepEqual(noun('n-vāri').forms[2][0],['-iṇā']);
+});
+test('suffix checking allows hyphens and zero endings without accepting full forms or blanks',()=>{
+ const full=PARADIGMS.find(p=>p.id==='v-kṛ-imperative-active');
+ const short=endingPracticeParadigm(full);
+ const answers=short.forms.flatMap(row=>row.map(cell=>cell[0]));
+ assert.equal(assessParadigm(short,answers).complete,true);
+ answers[3]='0';assert.equal(assessParadigm(short,answers).complete,true);
+ answers[3]='';assert.equal(assessParadigm(short,answers).complete,false);
+ answers[3]='kuru';assert.equal(assessParadigm(short,answers).complete,false);
+ assert.equal(assessParadigm(full,short.forms.flatMap(row=>row.map(cell=>cell[0]))).complete,false);
+ const bandh=endingPracticeParadigm(PARADIGMS.find(p=>p.id==='v-bandh-imperative-active'));
+ assert.deepEqual(bandh.forms[1][0],['-āna','-hi']);
+ const passive=endingPracticeParadigm(PARADIGMS.find(p=>p.id==='v-kṛ-passive-present-passive'));
+ assert.equal(passive.forms[2][0][0],'-ate');
 });

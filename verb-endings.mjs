@@ -25,3 +25,19 @@ export function endingCharts({stemType='thematic',system='all',voice='all'}={}){
   })
  );
 }
+
+export function combinedEndingCharts({stemType='thematic',system='all',voice='all'}={}){
+ const charts=endingCharts({stemType,system});
+ return SYSTEMS.filter(s=>system==='all'||s===system).flatMap(s=>{
+  const active=charts.find(c=>c.system===s&&c.voice==='active');
+  const middle=charts.find(c=>c.system===s&&c.voice==='middle');
+  const passive=charts.find(c=>c.system===s&&c.voice==='passive');
+  const combined={
+   ...middle,id:`endings-${stemType}-${s}-middle-passive`,voice:'middle-passive',voiceLabel:'Middle / passive',
+   stemLabel:stemType==='athematic'?'Middle: classes VIII–IX · Passive: ya-stems':'a-stems / ya-stems',
+   forms:middle.forms.map((row,r)=>row.map((cell,c)=>[...new Set([...cell,...passive.forms[r][c]])])),
+   note:stemType==='athematic'?'In each cell: middle / passive; matching endings appear once.':''
+  };
+  return voice==='active'?[active]:voice==='all'?[active,combined]:[combined];
+ });
+}

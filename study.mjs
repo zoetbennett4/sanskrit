@@ -1,4 +1,5 @@
 import {NOUNS,VERB_STEMS,VERB_ENDINGS,CASES,NUMBERS,SYSTEMS} from './content.mjs?v=20261204-endings-vigraha';
+import {endingAnswersMatch} from './paradigm-endings.mjs?v=20261204-combined-practice';
 export {pendingQueue,reviewCard,resetCards} from './flash-review.mjs';
 export function normalize(value){return String(value??'').normalize('NFC').trim().toLocaleLowerCase().replace(/[‐‑–—−]/g,'-').replace(/\s+/g,' ');}
 export function normalizeStem(value){return normalize(value).replace(/[-\s]+/g,'').replace(/^√/,'');}
@@ -23,7 +24,8 @@ export function verbParadigm(model,system,voice){
 }
 export const PARADIGMS=[...NOUNS.map(n=>({...n,id:`n-${n.id}`,lemma:n.stem})),...VERB_STEMS.flatMap(v=>SYSTEMS.flatMap(s=>v.voices.map(voice=>verbParadigm(v,s,voice))))];
 export function assessParadigm(p,answers){
- const cells=p.forms.flatMap((row,r)=>row.map((valid,c)=>({row:r,col:c,answers:valid,value:answers[r*3+c]||'',correct:answersMatch(answers[r*3+c],valid)})));
+ const match=p.endingsOnly?endingAnswersMatch:answersMatch;
+ const cells=p.forms.flatMap((row,r)=>row.map((valid,c)=>({row:r,col:c,answers:valid,value:answers[r*3+c]||'',correct:match(answers[r*3+c],valid)})));
  return {cells,total:cells.length,correct:cells.filter(x=>x.correct).length,complete:cells.every(x=>x.correct)};
 }
 export function parseIndex(paradigms=PARADIGMS){
