@@ -1,3 +1,4 @@
+import {ATHEMATIC_PARADIGMS} from './athematic.mjs?v=20261204-all-course-voices';
 import {PASSIVE_RULES,PASSIVE_FORMATIONS} from './passive.mjs?v=20261203-handout-only';
 export {PASSIVE_NOTATION} from './passive.mjs?v=20261203-handout-only';
 import { NOUN_BASE } from './reference-data.mjs';
@@ -31,23 +32,37 @@ export const VERB_ENDINGS={
  optative:{active:[['eyam','eva','ema'],['es','etam','eta'],['et','etām','eyus']],middle:[['eya','evahi','emahi'],['ethās','eyāthām','edhvam'],['eta','eyātām','eran']]}
 };
 export const VERB_STEMS=[
+ // Less common active/middle variants are included for complete paradigm practice.
  {id:'vad',root:'vad',stem:'vada',group:'a',voices:['active','middle'],meaning:'speak'},
- {id:'bhū',root:'bhū',stem:'bhava',group:'a',voices:['active'],meaning:'be, become'},
- {id:'gam',root:'gam',stem:'gaccha',group:'a',voices:['active'],meaning:'go'},
- {id:'kṣip',root:'kṣip',stem:'kṣipa',group:'a',voices:['active'],meaning:'throw'},
- {id:'iṣ',root:'iṣ',stem:'iccha',group:'a',voices:['active'],meaning:'wish'},
- {id:'labh',root:'labh',stem:'labha',group:'a',voices:['middle'],meaning:'obtain'},
- {id:'sev',root:'sev',stem:'seva',group:'a',voices:['middle'],meaning:'serve'},
- {id:'ram',root:'ram',stem:'rama',group:'a',voices:['middle'],meaning:'enjoy oneself'},
- {id:'tuṣ',root:'tuṣ',stem:'tuṣya',group:'ya',voices:['active'],meaning:'be pleased'},
- {id:'div',root:'div',stem:'dīvya',group:'ya',voices:['active'],meaning:'play'},
- {id:'yudh',root:'yudh',stem:'yudhya',group:'ya',voices:['middle'],meaning:'fight'},
+ {id:'bhū',root:'bhū',stem:'bhava',group:'a',voices:['active','middle'],meaning:'be, become',usage:{middle:'uncommon'}},
+ {id:'nī',root:'nī',stem:'naya',group:'a',voices:['active','middle'],meaning:'lead'},
+ {id:'gam',root:'gam',stem:'gaccha',group:'a',voices:['active','middle'],meaning:'go'},
+ {id:'kṣip',root:'kṣip',stem:'kṣipa',group:'a',voices:['active','middle'],meaning:'throw'},
+ {id:'iṣ',root:'iṣ',stem:'iccha',group:'a',voices:['active','middle'],meaning:'wish',usage:{middle:'Vedic / Epic'}},
+ {id:'labh',root:'labh',stem:'labha',group:'a',voices:['active','middle'],meaning:'obtain',usage:{active:'Epic'}},
+ {id:'sev',root:'sev',stem:'seva',group:'a',voices:['active','middle'],meaning:'serve',usage:{active:'uncommon'}},
+ {id:'ram',root:'ram',stem:'rama',group:'a',voices:['active','middle'],meaning:'enjoy oneself',usage:{active:'Vedic / poetic'}},
+ {id:'tuṣ',root:'tuṣ',stem:'tuṣya',group:'ya',voices:['active','middle'],meaning:'be pleased',usage:{middle:'metrical'}},
+ {id:'div',root:'div',stem:'dīvya',group:'ya',voices:['active','middle'],meaning:'play'},
+ {id:'yudh',root:'yudh',stem:'yudhya',group:'ya',voices:['active','middle'],meaning:'fight',usage:{active:'uncommon'}},
  {id:'cur',root:'cur',stem:'coraya',group:'aya',voices:['active','middle'],meaning:'steal'},
+ {id:'kṛ',root:'kṛ',stem:'kuru',stemLabel:'karo- / kuru-',group:'VIII',voices:['active','middle'],meaning:'make, do',paradigms:ATHEMATIC_PARADIGMS.kṛ},
+ {id:'bandh',root:'bandh',stem:'badhnī',stemLabel:'badhnā- / badhnī-',group:'IX',voices:['active','middle'],meaning:'bind',paradigms:ATHEMATIC_PARADIGMS.bandh},
+ // Passive stems are separate from the active/middle present stems.
  {id:'vad-passive',root:'vad',stem:'udya',group:'passive',voices:['passive'],meaning:'be said'},
+ {id:'bhū-passive',root:'bhū',stem:'bhūya',group:'passive',voices:['passive'],meaning:'impersonal passive of be, become'},
  {id:'kṛ-passive',root:'kṛ',stem:'kriya',group:'passive',voices:['passive'],meaning:'be made'},
  {id:'gam-passive',root:'gam',stem:'gamya',group:'passive',voices:['passive'],meaning:'be gone to'},
+ {id:'kṣip-passive',root:'kṣip',stem:'kṣipya',group:'passive',voices:['passive'],meaning:'be thrown'},
+ {id:'iṣ-passive',root:'iṣ',stem:'iṣya',group:'passive',voices:['passive'],meaning:'be wished for'},
  {id:'nī-passive',root:'nī',stem:'nīya',group:'passive',voices:['passive'],meaning:'be led'},
  {id:'labh-passive',root:'labh',stem:'labhya',group:'passive',voices:['passive'],meaning:'be obtained'},
+ {id:'sev-passive',root:'sev',stem:'sevya',group:'passive',voices:['passive'],meaning:'be served'},
+ {id:'ram-passive',root:'ram',stem:'ramya',group:'passive',voices:['passive'],meaning:'impersonal passive of enjoy oneself'},
+ {id:'tuṣ-passive',root:'tuṣ',stem:'tuṣya',group:'passive',voices:['passive'],meaning:'impersonal passive of be pleased'},
+ {id:'div-passive',root:'div',stem:'dīvya',group:'passive',voices:['passive'],meaning:'be played'},
+ {id:'yudh-passive',root:'yudh',stem:'yudhya',group:'passive',voices:['passive'],meaning:'be fought'},
+ {id:'cur-passive',root:'cur',stem:'corya',group:'passive',voices:['passive'],meaning:'be stolen'},
  {id:'bandh-passive',root:'bandh',stem:'badhya',group:'passive',voices:['passive'],meaning:'be bound'}
 ];
 export const STEM_RULES=PASSIVE_RULES;

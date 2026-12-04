@@ -1,0 +1,40 @@
+// Whitney, Sanskrit Grammar (1889), §§714, 717–725, 730.
+// Cells follow person (1–3), then singular/dual/plural; final s is kept.
+export const ATHEMATIC_PARADIGMS={
+ kṛ:{
+  present:{
+   active:[['karomi','kurvas','kurmas'],['karoṣi','kuruthas','kurutha'],['karoti','kurutas','kurvanti']],
+   middle:[['kurve','kurvahe','kurmahe'],['kuruṣe','kurvāthe','kurudhve'],['kurute','kurvāte','kurvate']]
+  },
+  imperfect:{
+   active:[['akaravam','akurva','akurma'],['akaros','akurutam','akuruta'],['akarot','akurutām','akurvan']],
+   middle:[['akurvi','akurvahi','akurmahi'],['akuruthās','akurvāthām','akurudhvam'],['akuruta','akurvātām','akurvata']]
+  },
+  imperative:{
+   active:[['karavāṇi','karavāva','karavāma'],['kuru','kurutam','kuruta'],['karotu','kurutām','kurvantu']],
+   middle:[['karavai','karavāvahai','karavāmahai'],['kuruṣva','kurvāthām','kurudhvam'],['kurutām','kurvātām','kurvatām']]
+  },
+  optative:{
+   active:[['kuryām','kuryāva','kuryāma'],['kuryās','kuryātam','kuryāta'],['kuryāt','kuryātām','kuryus']],
+   middle:[['kurvīya','kurvīvahi','kurvīmahi'],['kurvīthās','kurvīyāthām','kurvīdhvam'],['kurvīta','kurvīyātām','kurvīran']]
+  }
+ },
+ bandh:{
+  present:{
+   active:[['badhnāmi','badhnīvas','badhnīmas'],['badhnāsi','badhnīthas','badhnītha'],['badhnāti','badhnītas','badhnanti']],
+   middle:[['badhne','badhnīvahe','badhnīmahe'],['badhnīṣe','badhnāthe','badhnīdhve'],['badhnīte','badhnāte','badhnate']]
+  },
+  imperfect:{
+   active:[['abadhnām','abadhnīva','abadhnīma'],['abadhnās','abadhnītam','abadhnīta'],['abadhnāt','abadhnītām','abadhnan']],
+   middle:[['abadhni','abadhnīvahi','abadhnīmahi'],['abadhnīthās','abadhnāthām','abadhnīdhvam'],['abadhnīta','abadhnātām','abadhnata']]
+  },
+  imperative:{
+   active:[['badhnāni','badhnāva','badhnāma'],[['badhāna','badhnīhi'],'badhnītam','badhnīta'],['badhnātu','badhnītām','badhnantu']],
+   middle:[['badhnai','badhnāvahai','badhnāmahai'],['badhnīṣva','badhnāthām','badhnīdhvam'],['badhnītām','badhnātām','badhnatām']]
+  },
+  optative:{
+   active:[['badhnīyām','badhnīyāva','badhnīyāma'],['badhnīyās','badhnīyātam','badhnīyāta'],['badhnīyāt','badhnīyātām','badhnīyus']],
+   middle:[['badhnīya','badhnīvahi','badhnīmahi'],['badhnīthās','badhnīyāthām','badhnīdhvam'],['badhnīta','badhnīyātām','badhnīran']]
+  }
+ }
+};

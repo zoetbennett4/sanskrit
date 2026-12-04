@@ -1,7 +1,7 @@
 import {decodeTransfer,mergeProgress} from './progress-transfer.mjs';
-import {CASES,CASE_LABELS,NUMBERS,SYSTEMS,SYSTEM_LABELS,VOICE_LABELS,NOUNS,VERB_STEMS,FORMATIONS,STEM_RULES,PASSIVE_NOTATION,COMPOUND_TYPES,COMPOUNDS,NALA_VOCAB} from './content.mjs?v=20261204-vad-voices';
+import {CASES,CASE_LABELS,NUMBERS,SYSTEMS,SYSTEM_LABELS,VOICE_LABELS,NOUNS,VERB_STEMS,FORMATIONS,STEM_RULES,PASSIVE_NOTATION,COMPOUND_TYPES,COMPOUNDS,NALA_VOCAB} from './content.mjs?v=20261204-all-course-voices';
 import {FLASHCARDS,FLASH_GROUPS,flashDeck} from './flashcards.mjs?v=readable-sandhi-2';
-import {PARADIGMS,PARSE_QUESTIONS,assessParadigm,featureOptions,featureTargets,assessParse,answersMatch,normalizeStem,pendingQueue,reviewCard,resetCards} from './study.mjs?v=20261204-vad-voices';
+import {PARADIGMS,PARSE_QUESTIONS,assessParadigm,featureOptions,featureTargets,assessParse,answersMatch,normalizeStem,pendingQueue,reviewCard,resetCards} from './study.mjs?v=20261204-all-course-voices';
 import {NALA_VERSES,vocabularyFor} from './nala.mjs';
 
 const $=s=>document.querySelector(s),app=$('#app');
@@ -9,7 +9,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
 const TYPE=Object.fromEntries(COMPOUND_TYPES.map(t=>[t.id,t]));
 const STORAGE='zoe-sanskrit-study-v2';
-const defaults={tabs:{sandhi:'cards',paradigms:'fill',roots:'practice',compounds:'cards',nala:'reading'},filters:{sandhi:'all',paradigmKind:'noun',paradigmModel:'all',verbSystem:'all',verbVoice:'all',verbGroup:'all',parseKind:'all',chartKind:'noun',chartModel:'all',chartSystem:'all',chartVoice:'all',compoundType:'all'},decks:{},attempts:{},nalaScript:'scan',nalaScanVersion:0,nalaVerse:'all',nalaDrafts:{}};
+const defaults={tabs:{sandhi:'cards',paradigms:'fill',roots:'practice',compounds:'cards',nala:'reading'},filters:{sandhi:'all',paradigmKind:'noun',paradigmModel:'all',verbSystem:'all',verbVoice:'all',parseKind:'all',chartKind:'noun',chartModel:'all',chartSystem:'all',chartVoice:'all',compoundType:'all'},decks:{},attempts:{},nalaScript:'scan',nalaScanVersion:0,nalaVerse:'all',nalaDrafts:{}};
 let state=structuredClone(defaults),storageOK=true,lastInput=null;
 try{const old=JSON.parse(localStorage.getItem(STORAGE)||'null');if(old&&typeof old==='object')state={...state,...old,tabs:{...state.tabs,...old.tabs},filters:{...state.filters,...old.filters}};}catch{storageOK=false;}
 const transfer=decodeTransfer(location.hash);
@@ -18,6 +18,7 @@ if(!state.nalaScanVersion){state.nalaScript='scan';state.nalaScanVersion=1;}
 if(!['practice','rules'].includes(state.tabs.roots))state.tabs.roots='practice';
 delete state.filters.rootGroup;
 delete state.filters.preverbGroup;
+delete state.filters.verbGroup;
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state));}catch{storageOK=false;}$('#storage-status').textContent=storageOK?'Saved in this browser':'Practice works; browser storage unavailable';}
 const pages=['sandhi','paradigms','roots','compounds','nala'];
 function page(){const p=location.hash.slice(1);return pages.includes(p)?p:'sandhi';}
@@ -36,7 +37,7 @@ function links(){return '';}
 function notation(){return `<details class="notation"><summary>Sound groups</summary><dl><dt>Voiced sounds</dt><dd>All vowels; g/gh, j/jh, ḍ/ḍh, d/dh, b/bh; the nasals; y, r, l, v and h.</dd><dt>Voiceless sounds</dt><dd>k/kh, c/ch, ṭ/ṭh, t/th, p/ph, ś, ṣ and s.</dd><dt>Nasals</dt><dd>ṅ, ñ, ṇ, n, m.</dd></dl></details>`;}
 function sandhiNotes(q){return q.notes?.length?`<div class="sandhi-notes">${q.notes.map(note=>`<p>${esc(note)}</p>`).join('')}</div>`:'';}
 
-function nounPool(){return PARADIGMS.filter(p=>p.kind===state.filters.paradigmKind&&(state.filters.paradigmModel==='all'||p.lemma===state.filters.paradigmModel)&&(p.kind==='noun'||((state.filters.verbSystem==='all'||p.system===state.filters.verbSystem)&&(state.filters.verbVoice==='all'||p.voice===state.filters.verbVoice)&&(state.filters.verbGroup==='all'||p.group===state.filters.verbGroup))));}
+function nounPool(){return PARADIGMS.filter(p=>p.kind===state.filters.paradigmKind&&(state.filters.paradigmModel==='all'||p.lemma===state.filters.paradigmModel)&&(p.kind==='noun'||((state.filters.verbSystem==='all'||p.system===state.filters.verbSystem)&&(state.filters.verbVoice==='all'||p.voice===state.filters.verbVoice))));}
 function rootPool(){return FORMATIONS;}
 function compoundPool(){return COMPOUNDS.filter(q=>state.filters.compoundType==='all'||q.types.includes(state.filters.compoundType));}
 function currentSession(){const p=page(),t=state.tabs[p];if(p==='sandhi')return session('sandhi',flashDeck(state.filters.sandhi));if(p==='paradigms'&&t==='fill')return session('paradigms-'+state.filters.paradigmKind,nounPool());if(p==='paradigms'&&t==='parse')return session('parse',PARSE_QUESTIONS.filter(q=>state.filters.parseKind==='all'||q.kind===state.filters.parseKind));if(p==='roots'&&t==='practice')return session('roots',rootPool());if(p==='compounds'&&t!=='guide')return session('compounds-'+t,compoundPool());if(p==='nala'&&t==='vocabulary')return session('vocabulary',NALA_VOCAB);return null;}
@@ -56,7 +57,7 @@ function renderSandhi(){
 }
 function verbModelOptions(voice){
  const models=VERB_STEMS.filter(v=>voice==='all'||v.voices.includes(voice));
- return [...new Set(models.map(v=>v.root))].map(root=>[root,`√${root} · ${models.filter(v=>v.root===root).map(v=>v.stem+'-').join(' / ')}`]);
+ return [...new Set(models.map(v=>v.root))].map(root=>[root,`√${root} · ${[...new Set(models.filter(v=>v.root===root).map(v=>v.stemLabel||v.stem+'-'))].join(' / ')}`]);
 }
 function normalizeVerbModel(key,options){
  const value=state.filters[key];if(value==='all')return;
@@ -77,8 +78,8 @@ function renderFill(){
  if(!s.items.length)return toolbar+`<section class="empty"><h2>No matching paradigms.</h2><p>Choose another voice, tense, or stem.</p>${btn('Clear filters','clear-filters','primary')}</section>`;
  if(!s.q)return toolbar+complete(s,'these paradigms');
  const p=s.q,a=attempt(s),assessment=a.checked?assessParadigm(p,a.values):null;
- const title=kind==='noun'?`${p.stem}-`:`${p.stem}-`;
- const description=kind==='noun'?`${p.gender} · ${p.meaning}`:`√${p.lemma} · ${SYSTEM_LABELS[p.system]} · ${VOICE_LABELS[p.voice]}`;
+ const title=p.stemLabel||`${p.stem}-`;
+ const description=kind==='noun'?`${p.gender} · ${p.meaning}`:`√${p.lemma} · ${SYSTEM_LABELS[p.system]} · ${VOICE_LABELS[p.voice]}${p.usage?' · '+p.usage:''}`;
  const rows=kind==='noun'?CASE_LABELS:['1st person','2nd person','3rd person'];
  return toolbar+progress(s)+`<section class="panel paradigm-panel"><div class="panel-head"><p class="eyebrow">FILL THE WHOLE PARADIGM</p><span class="tag">${p.forms.length*3} FORMS</span></div><p class="lemma-line">${esc(title)}</p><p class="lemma-info">${esc(description)}</p><table class="paradigm"><thead><tr><th scope="col">${kind==='noun'?'Case':'Person'}</th>${NUMBERS.map(x=>`<th scope="col">${cap(x)}</th>`).join('')}</tr></thead><tbody>${p.forms.map((row,r)=>`<tr><th scope="row">${rows[r]}</th>${row.map((valid,c)=>{const i=r*3+c,mark=assessment?.cells[i];return `<td><input type="text" data-paradigm-cell="${i}" aria-label="${rows[r]}, ${NUMBERS[c]}" value="${esc(a.values[i]||'')}" class="${mark?(mark.correct?'correct':'wrong'):''}" spellcheck="false" autocomplete="off" autocapitalize="none" aria-invalid="${mark&&!mark.correct?'true':'false'}">${a.revealed?`<span class="cell-answer">${esc(valid.join(' / '))}</span>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table>${keyboard()}${assessment?`<div class="feedback ${assessment.complete?'good':'bad'}" role="status">${assessment.correct} / ${assessment.total} correct.${assessment.complete?' Whole paradigm complete.':' Correct the highlighted cells and check again.'}</div>`:''}<div class="actions">${btn(a.passed||a.revealed?'Next paradigm →':'Check whole paradigm','check','primary')}${a.checked||a.revealed?btn('Try again','retry-paradigm'):''}${btn('Show answers','reveal','subtle')}${btn('Skip →','skip','subtle push')}</div>${hint()}</section><div class="under-panel">${btn('New round','reset','subtle')}</div>`;
 }
@@ -106,8 +107,8 @@ function renderCharts(){
  if(!charts.length)return toolbar+`<section class="empty"><h2>No matching charts.</h2>${btn('Clear filters','clear-chart-filters','primary')}</section>`;
  return toolbar+`<div class="chart-grid">${charts.map(p=>{
   const rows=kind==='noun'?CASE_LABELS:['1st person','2nd person','3rd person'];
-  const description=kind==='noun'?`${p.gender} · ${p.meaning}`:`√${p.lemma} · ${SYSTEM_LABELS[p.system]} · ${VOICE_LABELS[p.voice]}`;
-  return `<section class="paradigm-chart"><h2 id="chart-${esc(p.id)}">${esc(p.stem)}-</h2><p class="chart-meta">${esc(description)}</p><div class="chart-scroll"><table class="chart-table" aria-labelledby="chart-${esc(p.id)}"><thead><tr><th scope="col">${kind==='noun'?'Case':'Person'}</th>${NUMBERS.map(x=>`<th scope="col">${cap(x)}</th>`).join('')}</tr></thead><tbody>${p.forms.map((row,r)=>`<tr><th scope="row">${rows[r]}</th>${row.map(valid=>`<td>${esc([...new Set(valid)].join(' / '))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  const description=kind==='noun'?`${p.gender} · ${p.meaning}`:`√${p.lemma} · ${SYSTEM_LABELS[p.system]} · ${VOICE_LABELS[p.voice]}${p.usage?' · '+p.usage:''}`;
+  return `<section class="paradigm-chart"><h2 id="chart-${esc(p.id)}">${esc(p.stemLabel||p.stem+'-')}</h2><p class="chart-meta">${esc(description)}</p><div class="chart-scroll"><table class="chart-table" aria-labelledby="chart-${esc(p.id)}"><thead><tr><th scope="col">${kind==='noun'?'Case':'Person'}</th>${NUMBERS.map(x=>`<th scope="col">${cap(x)}</th>`).join('')}</tr></thead><tbody>${p.forms.map((row,r)=>`<tr><th scope="row">${rows[r]}</th>${row.map(valid=>`<td>${esc([...new Set(valid)].join(' / '))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
  }).join('')}</div>`;
 }
 function renderParadigms(){return head('Paradigms','paradigms',[['fill','Whole paradigms'],['parse','Random parsing'],['charts','Charts']])+(state.tabs.paradigms==='charts'?renderCharts():state.tabs.paradigms==='parse'?renderParse():renderFill());}
@@ -179,7 +180,7 @@ app.addEventListener('click',e=>{
  if(action.startsWith('verse-vocab-')){const n=Number(action.split('-').at(-1)),v=NALA_VERSES.find(x=>x.n===n);const unique=[...new Map(v.lines.flatMap(l=>l.split(' ').flatMap(vocabularyFor)).map(x=>[x.id,x])).values()];showGloss(unique,`Verse ${n} vocabulary`);return;}
  if(action==='flip')flip();if(action==='got')advance(true);if(action==='again'||action==='skip')advance(false);if(action==='reset')reset();if(action==='check')check();if(action==='retry-paradigm')retryParadigm();
  if(action==='reveal'){const s=currentSession();if(s?.q){attempt(s).revealed=true;render();}}
- if(action==='clear-filters'){state.filters.paradigmModel='all';state.filters.verbSystem='all';state.filters.verbVoice='all';state.filters.verbGroup='all';render();}
+ if(action==='clear-filters'){state.filters.paradigmModel='all';state.filters.verbSystem='all';state.filters.verbVoice='all';render();}
  if(action==='clear-chart-filters'){state.filters.chartModel='all';state.filters.chartSystem='all';state.filters.chartVoice='all';render();}
 });
 app.addEventListener('change',e=>{

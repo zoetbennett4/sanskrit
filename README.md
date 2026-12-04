@@ -15,3 +15,5 @@ Paradigms includes Whole paradigms, Random parsing, and Charts. Charts displays 
 Sandhi cards use short sound-change statements and plain wording for the conditions, following the professor’s summarized handout. All 55 existing card IDs are retained. Longer restrictions appear beneath the answer; no word examples are added.
 
 Noun reference charts run from a-stems through the vowel-stem models, ending with pitṛ (masculine kinship), mātṛ (feminine kinship), and kartṛ (agent). Repeated kinship and agent models are omitted from Charts.
+
+Verb paradigms cover all 15 roots in active, middle, and passive across the four course systems (present, imperfect, imperative, optative): 180 verb charts shared by Charts, whole-paradigm practice, and parsing. Thirteen roots use thematic active/middle models; kṛ (VIII) and bandh (IX) use separately verified complete tables, following Whitney §§714, 717–725, 730. Passive stems remain separate, including naya-/nīya-, iccha-/iṣya-, and coraya-/corya-. Rare or restricted active/middle variants are labelled. Root-to-passive formation remains limited to the original handout; retained card IDs and forms are unchanged.

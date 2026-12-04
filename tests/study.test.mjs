@@ -102,3 +102,47 @@ test('vad has active, middle, and handout-based passive paradigms in all four sy
  const q=PARSE_QUESTIONS.find(q=>q.kind==='verb'&&q.lemma==='vad'&&q.form==='vadate');
  assert.deepEqual(q.analyses,[{person:'3',number:'singular',system:'present',voice:'middle'}]);
 });
+
+test('every root has all three voices in all four present-system paradigms',()=>{
+ const present={vad:['vadati','vadate','udyate'],bhū:['bhavati','bhavate','bhūyate'],gam:['gacchati','gacchate','gamyate'],kṣip:['kṣipati','kṣipate','kṣipyate'],iṣ:['icchati','icchate','iṣyate'],labh:['labhati','labhate','labhyate'],sev:['sevati','sevate','sevyate'],ram:['ramati','ramate','ramyate'],tuṣ:['tuṣyati','tuṣyate','tuṣyate'],div:['dīvyati','dīvyate','dīvyate'],yudh:['yudhyati','yudhyate','yudhyate'],cur:['corayati','corayate','coryate'],nī:['nayati','nayate','nīyate'],kṛ:['karoti','kurute','kriyate'],bandh:['badhnāti','badhnīte','badhyate']};
+ const systems=['present','imperfect','imperative','optative'],voices=['active','middle','passive'];
+ for(const [root,expected]of Object.entries(present))for(const system of systems)for(const [i,voice]of voices.entries()){
+  const matches=PARADIGMS.filter(p=>p.kind==='verb'&&p.lemma===root&&p.system===system&&p.voice===voice);
+  assert.equal(matches.length,1,root+' '+system+' '+voice);
+  const p=matches[0];assert.equal(p.forms.length,3);for(const row of p.forms){assert.equal(row.length,3);for(const cell of row)assert.ok(cell.length&&cell.every(x=>typeof x==='string'&&x.length));}
+  if(system==='present')assert.equal(p.forms[2][0][0],expected[i],root+' '+voice);
+ }
+ assert.equal(PARADIGMS.filter(p=>p.kind==='verb').length,180);
+ assert.equal(new Set(PARADIGMS.map(p=>p.id)).size,PARADIGMS.length);
+});
+test('passives use their own stems and preserve their vowel lengths',()=>{
+ const examples={cur:['coryate','acoryata','coryatām','coryeta'],iṣ:['iṣyate','aiṣyata','iṣyatām','iṣyeta'],div:['dīvyate','adīvyata','dīvyatām','dīvyeta'],nī:['nīyate','anīyata','nīyatām','nīyeta']};
+ for(const[root,expected]of Object.entries(examples))for(const[i,system]of ['present','imperfect','imperative','optative'].entries())assert.equal(PARADIGMS.find(p=>p.kind==='verb'&&p.lemma===root&&p.voice==='passive'&&p.system===system).forms[2][0][0],expected[i]);
+});
+test('kṛ and bandh retain their athematic strong and weak forms',()=>{
+ const p=(root,system,voice)=>PARADIGMS.find(p=>p.kind==='verb'&&p.lemma===root&&p.system===system&&p.voice===voice);
+ assert.deepEqual(p('kṛ','present','active').forms[0].map(c=>c[0]),['karomi','kurvas','kurmas']);
+ assert.equal(p('kṛ','present','middle').forms[1][1][0],'kurvāthe');
+ assert.deepEqual(p('kṛ','imperfect','middle').forms[0].map(c=>c[0]),['akurvi','akurvahi','akurmahi']);
+ assert.equal(p('kṛ','imperative','active').forms[0][0][0],'karavāṇi');
+ assert.equal(p('kṛ','imperative','active').forms[1][0][0],'kuru');
+ assert.deepEqual(p('kṛ','optative','middle').forms[0].map(c=>c[0]),['kurvīya','kurvīvahi','kurvīmahi']);
+ assert.equal(p('kṛ','optative','active').forms[2][2][0],'kuryus');
+ assert.deepEqual(p('bandh','present','active').forms[0].map(c=>c[0]),['badhnāmi','badhnīvas','badhnīmas']);
+ assert.equal(p('bandh','present','middle').forms[0][0][0],'badhne');
+ assert.equal(p('bandh','present','middle').forms[2][2][0],'badhnate');
+ assert.equal(p('bandh','imperfect','middle').forms[0][0][0],'abadhni');
+ assert.deepEqual(p('bandh','imperative','active').forms[1][0],['badhāna','badhnīhi']);
+ assert.equal(p('bandh','optative','active').forms[0][0][0],'badhnīyām');
+ assert.equal(p('bandh','optative','middle').forms[0][0][0],'badhnīya');
+});
+test('parsing includes every voice and tense when expanded paradigms coincide',()=>{
+ const q=PARSE_QUESTIONS.find(q=>q.kind==='verb'&&q.lemma==='yudh'&&q.form==='yudhyate');
+ assert.deepEqual(new Set(featureTargets(q).voice),new Set(['middle','passive']));
+ assert.equal(assessParse(q,{person:['3'],number:['singular'],system:['present'],voice:['middle','passive']}).correct,true);
+ const opt=PARSE_QUESTIONS.find(q=>q.kind==='verb'&&q.lemma==='tuṣ'&&q.form==='tuṣyeta');
+ assert.deepEqual(new Set(featureTargets(opt).voice),new Set(['active','middle','passive']));
+ const bandh=PARSE_QUESTIONS.find(q=>q.kind==='verb'&&q.lemma==='bandh'&&q.form==='badhnīta');
+ assert.deepEqual(new Set(featureTargets(bandh).system),new Set(['imperative','optative']));
+ assert.deepEqual(new Set(featureTargets(bandh).voice),new Set(['active','middle']));
+});

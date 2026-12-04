@@ -1,4 +1,4 @@
-import {NOUNS,VERB_STEMS,VERB_ENDINGS,CASES,NUMBERS,SYSTEMS} from './content.mjs?v=20261204-vad-voices';
+import {NOUNS,VERB_STEMS,VERB_ENDINGS,CASES,NUMBERS,SYSTEMS} from './content.mjs?v=20261204-all-course-voices';
 export {pendingQueue,reviewCard,resetCards} from './flash-review.mjs';
 export function normalize(value){return String(value??'').normalize('NFC').trim().toLocaleLowerCase().replace(/[‐‑–—−]/g,'-').replace(/\s+/g,' ');}
 export function normalizeStem(value){return normalize(value).replace(/[-\s]+/g,'').replace(/^√/,'');}
@@ -11,8 +11,15 @@ export function augment(base){
  return 'a'+base;
 }
 export function verbParadigm(model,system,voice){
- const b=model.stem.slice(0,-1),base=system==='imperfect'?augment(b):b;
- return {id:`v-${model.id}-${system}-${voice}`,kind:'verb',lemma:model.root,stem:model.stem,meaning:model.meaning,group:model.group,voice,system,forms:VERB_ENDINGS[system][voice==='passive'?'middle':voice].map(row=>row.map(x=>[base+x]))};
+ const explicit=model.paradigms?.[system]?.[voice];
+ if(model.paradigms&&!explicit)throw new Error('Missing paradigm: '+model.root+' '+system+' '+voice);
+ let forms;
+ if(explicit)forms=explicit.map(row=>row.map(cell=>Array.isArray(cell)?[...cell]:[cell]));
+ else{
+  const b=model.stem.slice(0,-1),base=system==='imperfect'?augment(b):b;
+  forms=VERB_ENDINGS[system][voice==='passive'?'middle':voice].map(row=>row.map(x=>[base+x]));
+ }
+ return {id:`v-${model.id}-${system}-${voice}`,kind:'verb',lemma:model.root,stem:model.stem,stemLabel:model.stemLabel||'',meaning:model.meaning,group:model.group,voice,system,usage:model.usage?.[voice]||'',forms};
 }
 export const PARADIGMS=[...NOUNS.map(n=>({...n,id:`n-${n.id}`,lemma:n.stem})),...VERB_STEMS.flatMap(v=>SYSTEMS.flatMap(s=>v.voices.map(voice=>verbParadigm(v,s,voice))))];
 export function assessParadigm(p,answers){
