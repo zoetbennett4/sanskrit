@@ -1,7 +1,8 @@
 import {decodeTransfer,mergeProgress} from './progress-transfer.mjs';
 import {CASES,CASE_LABELS,NUMBERS,SYSTEMS,SYSTEM_LABELS,VOICE_LABELS,NOUNS,VERB_STEMS,FORMATIONS,STEM_RULES,PASSIVE_NOTATION,COMPOUND_TYPES,COMPOUNDS,NALA_VOCAB} from './content.mjs?v=20261204-endings-vigraha';
 import {FLASHCARDS,FLASH_GROUPS,flashDeck} from './flashcards.mjs?v=readable-sandhi-2';
-import {PARADIGMS,PARSE_QUESTIONS,assessParadigm,featureOptions,featureTargets,assessParse,answersMatch,normalizeStem,pendingQueue,reviewCard,resetCards} from './study.mjs?v=20261204-combined-practice';
+import {PARADIGMS,PARSE_QUESTIONS,assessParadigm,featureOptions,answersMatch,normalizeStem,pendingQueue,reviewCard,resetCards} from './study.mjs?v=20261204-combined-practice';
+import {parsingSelections,invalidateParsing,toggleAdditionalParsings,addParsing,removeParsing,assessParsings} from './parsing.mjs?v=20261205-multiple-parsings';
 import {NALA_VERSES,vocabularyFor} from './nala.mjs';
 import {combinedEndingCharts} from './verb-endings.mjs?v=20261204-combined-practice';
 import {endingPracticeParadigm} from './paradigm-endings.mjs?v=20261204-combined-practice';
@@ -88,12 +89,19 @@ function renderFill(){
  return toolbar+progress(s)+`<section class="panel paradigm-panel"><div class="panel-head"><p class="eyebrow">${p.endingsOnly?'FILL THE ENDINGS':'FILL THE WHOLE PARADIGM'}</p><span class="tag">${p.forms.length*3} ${p.endingsOnly?'ENDINGS':'FORMS'}</span></div><p class="lemma-line">${esc(title)}</p><p class="lemma-info">${esc(description)}</p>${p.endingsOnly?`<p class="lemma-info"> · ${esc(p.endingHint)} Hyphen optional.${p.forms.flat(2).includes('∅')?' 0 = no ending.':''}</p>`:''}<table class="paradigm"><thead><tr><th scope="col">${kind==='noun'?'Case':'Person'}</th>${NUMBERS.map(x=>`<th scope="col">${cap(x)}</th>`).join('')}</tr></thead><tbody>${p.forms.map((row,r)=>`<tr><th scope="row">${rows[r]}</th>${row.map((valid,c)=>{const i=r*3+c,mark=assessment?.cells[i];return `<td><input type="text" data-paradigm-cell="${i}" aria-label="${rows[r]}, ${NUMBERS[c]}" value="${esc(a.values[i]||'')}" class="${mark?(mark.correct?'correct':'wrong'):''}" spellcheck="false" autocomplete="off" autocapitalize="none" aria-invalid="${mark&&!mark.correct?'true':'false'}">${a.revealed?`<span class="cell-answer">${esc(valid.join(' / '))}</span>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table>${keyboard()}${assessment?`<div class="feedback ${assessment.complete?'good':'bad'}" role="status">${assessment.correct} / ${assessment.total} correct.${assessment.complete?' Whole paradigm complete.':' Correct the highlighted cells and check again.'}</div>`:''}<div class="actions">${btn(a.passed||a.revealed?'Next paradigm →':p.endingsOnly?'Check endings':'Check whole paradigm','check','primary')}${a.checked||a.revealed?btn('Try again','retry-paradigm'):''}${btn('Show answers','reveal','subtle')}${btn('Skip →','skip','subtle push')}</div>${hint()}</section><div class="under-panel">${btn('New round','reset','subtle')}</div>`;
 }
 function featureLabel(key,value){if(key==='system')return SYSTEM_LABELS[value];if(key==='person')return {'1':'1st','2':'2nd','3':'3rd'}[value];return cap(value);}
+function parsingBlock(q,selected,index,result){
+ return `<section class="parsing-entry" aria-labelledby="parsing-title-${index}"><div class="parsing-heading"><h2 id="parsing-title-${index}">Parsing ${index+1}</h2>${index?`<button type="button" class="button subtle" data-action="remove-parsing-${index}" aria-label="Remove parsing ${index+1}">Remove</button>`:''}</div><div class="feature-grid">${Object.entries(featureOptions(q)).map(([key,options])=>{
+  const field=result?.fields.find(f=>f.key===key);
+  return `<fieldset class="${field?(field.correct?'correct':'wrong'):''}"><legend>${key==='system'?'Tense / mood':cap(key)}</legend><div class="check-options">${options.map((value,j)=>`<label><input id="parsing-${index}-${key}-${j}" type="checkbox" data-feature="${key}" data-parsing-index="${index}" value="${value}"${(selected[key]||[]).includes(value)?' checked':''}>${featureLabel(key,value)}</label>`).join('')}</div></fieldset>`;
+ }).join('')}</div></section>`;
+}
 function renderParse(){
  const s=session('parse',PARSE_QUESTIONS.filter(q=>state.filters.parseKind==='all'||q.kind===state.filters.parseKind));
  const toolbar=`<div class="toolbar">${select('parseKind','Forms',[['all','Nouns and verbs'],['noun','Nouns'],['verb','Verbs']])}</div>`;
  if(!s.q)return toolbar+complete(s,'parsing');
- const q=s.q,a=attempt(s),result=a.checked?assessParse(q,a.selected):null;
- return toolbar+progress(s)+`<section class="panel"><div class="panel-head"><p class="eyebrow">RANDOM FORM PARSING</p><span class="tag">${q.kind.toUpperCase()}</span></div><p class="parse-form">${esc(q.form)}</p><p class="parse-stem">${q.kind==='noun'?'Stem':'Root'}: ${q.kind==='noun'?'':'√'}${esc(q.lemma)}${q.kind==='noun'?'-':''}</p><p class="center-note">Select all valid features.</p><div class="feature-grid">${Object.entries(featureOptions(q)).map(([key,options])=>{const f=result?.fields.find(x=>x.key===key);return `<fieldset class="${f?(f.correct?'correct':'wrong'):''}"><legend>${key==='system'?'Tense / mood':cap(key)}</legend><div class="check-options">${options.map(value=>`<label><input type="checkbox" data-feature="${key}" value="${value}"${(a.selected[key]||[]).includes(value)?' checked':''}>${featureLabel(key,value)}</label>`).join('')}</div></fieldset>`;}).join('')}</div>${result?`<div class="feedback ${result.correct?'good':'bad'}" role="status">${result.correct?'All valid features identified.':'Some features are missing or do not apply. Try the highlighted groups again.'}</div>`:''}${a.revealed?`<div class="feedback">${q.analyses.map(x=>`<p>${Object.entries(x).map(([k,v])=>featureLabel(k,v)).join(' · ')}</p>`).join('')}</div>`:''}<div class="actions">${btn(a.passed||a.revealed?'Next form →':'Check parsing','check','primary')}${btn('Show analyses','reveal','subtle')}${btn('Skip →','skip','subtle push')}</div>${hint()}</section><div class="under-panel">${btn('New round','reset','subtle')}</div>`;
+ const q=s.q,a=attempt(s),selections=parsingSelections(a),result=a.checked?assessParsings(q,selections):null;
+ const feedback=!result?'':result.correct?'All valid parsings identified.':result.rows.some(r=>r.incomplete)?'Complete each parsing, or remove an unused one.':result.rows.some(r=>r.invalid)?'Some combinations do not match this form. Keep distinct readings in separate parsings.':'These parsings are valid. Add another parsing for the remaining reading(s).';
+ return toolbar+progress(s)+`<section class="panel"><div class="panel-head"><p class="eyebrow">RANDOM FORM PARSING</p><span class="tag">${q.kind.toUpperCase()}</span></div><p class="parse-form">${esc(q.form)}</p><p class="parse-stem">${q.kind==='noun'?'Stem':'Root'}: ${q.kind==='noun'?'':'√'}${esc(q.lemma)}${q.kind==='noun'?'-':''}</p>${parsingBlock(q,selections[0],0,result?.rows[0])}<label class="additional-parsing"><input type="checkbox" data-extra-parsings${selections.length>1?' checked':''}>Add another parsing</label>${selections.slice(1).map((selected,i)=>parsingBlock(q,selected,i+1,result?.rows[i+1])).join('')}${selections.length>1?btn('Add another parsing','add-parsing','small'):''}${result?`<div class="feedback ${result.correct?'good':'bad'}" role="status">${esc(feedback)}${result.correct?'':`<p>${result.matched} / ${result.total} parsings identified.</p>`}</div>`:''}${a.revealed?`<div class="feedback">${q.analyses.map((x,i)=>`<p>${i+1}. ${Object.entries(x).map(([k,v])=>featureLabel(k,v)).join(' · ')}</p>`).join('')}</div>`:''}<div class="actions">${btn(a.passed||a.revealed?'Next form →':'Check parsing','check','primary')}${btn('Show analyses','reveal','subtle')}${btn('Skip →','skip','subtle push')}</div>${hint()}</section><div class="under-panel">${btn('New round','reset','subtle')}</div>`;
 }
 function renderCharts(){
  const kind=state.filters.chartKind;
@@ -169,7 +177,7 @@ function check(){
  const s=currentSession();if(!s?.q)return;const a=attempt(s);if(a.passed||a.revealed)return advance(a.passed);
  a.checked=true;
  if(page()==='paradigms'&&state.tabs.paradigms==='fill')a.passed=assessParadigm(s.q,a.values).complete;
- else if(page()==='paradigms')a.passed=assessParse(s.q,a.selected).correct;
+ else if(page()==='paradigms')a.passed=assessParsings(s.q,parsingSelections(a)).correct;
  else if(page()==='roots')a.passed=answersMatch(a.value,s.q.answers,true);
  else if(page()==='compounds')a.passed=state.tabs.compounds==='build'?answersMatch(a.value,[s.q.form],true):s.q.types.includes(a.value);
  render();
@@ -186,6 +194,7 @@ app.addEventListener('click',e=>{
  const word=e.target.closest('[data-vocab-word]');if(word){showGloss(vocabularyFor(word.dataset.vocabWord),word.dataset.vocabWord);return;}
  const button=e.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;
  if(action.startsWith('verse-vocab-')){const n=Number(action.split('-').at(-1)),v=NALA_VERSES.find(x=>x.n===n);const unique=[...new Map(v.lines.flatMap(l=>l.split(' ').flatMap(vocabularyFor)).map(x=>[x.id,x])).values()];showGloss(unique,`Verse ${n} vocabulary`);return;}
+ if(page()==='paradigms'&&state.tabs.paradigms==='parse'&&(action==='add-parsing'||action.startsWith('remove-parsing-'))){const s=currentSession();if(s?.q){const a=attempt(s);action==='add-parsing'?addParsing(a):removeParsing(a,Number(action.slice('remove-parsing-'.length)));render();}return;}
  if(action==='flip')flip();if(action==='got')advance(true);if(action==='again'||action==='skip')advance(false);if(action==='reset')reset();if(action==='check')check();if(action==='retry-paradigm')retryParadigm();
  if(action==='reveal'){const s=currentSession();if(s?.q){attempt(s).revealed=true;render();}}
  if(action==='clear-filters'){state.filters.paradigmModel='all';state.filters.verbSystem='all';state.filters.verbVoice='all';render();}
@@ -193,7 +202,8 @@ app.addEventListener('click',e=>{
 });
 app.addEventListener('change',e=>{
  const t=e.target;if(t.dataset.filter){state.filters[t.dataset.filter]=t.value;if(t.dataset.filter==='paradigmKind')state.filters.paradigmModel='all';if(t.dataset.filter==='chartKind')state.filters.chartModel='all';render();return;}
- if(t.dataset.feature){const s=currentSession();if(!s?.q)return;const a=attempt(s),k=t.dataset.feature,values=new Set(a.selected[k]||[]);t.checked?values.add(t.value):values.delete(t.value);a.selected[k]=[...values];a.passed=false;a.checked=false;save();}
+ if(t.dataset.extraParsings!==undefined){const s=currentSession();if(s?.q){toggleAdditionalParsings(attempt(s),t.checked);render();}return;}
+ if(t.dataset.feature){const s=currentSession();if(!s?.q)return;const a=attempt(s),selected=parsingSelections(a)[Number(t.dataset.parsingIndex)];if(!selected)return;const k=t.dataset.feature,values=new Set(selected[k]||[]),id=t.id;t.checked?values.add(t.value):values.delete(t.value);selected[k]=[...values];invalidateParsing(a);render();document.getElementById(id)?.focus({preventScroll:true});return;}
  if(t.dataset.compoundType!==undefined){const s=currentSession();if(s?.q){const a=attempt(s);a.value=t.value;a.passed=false;a.checked=false;save();}}
  if(t.id==='nala-script'){state.nalaScript=t.value;render();}if(t.id==='nala-verse'){state.nalaVerse=t.value;render();}
 });
