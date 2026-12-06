@@ -6,13 +6,15 @@ import {parsingSelections,invalidateParsing,toggleAdditionalParsings,addParsing,
 import {NALA_VERSES,vocabularyFor} from './nala.mjs';
 import {combinedEndingCharts} from './verb-endings.mjs?v=20261204-combined-practice';
 import {endingPracticeParadigm} from './paradigm-endings.mjs?v=20261204-combined-practice';
+import {NOUN_EXAM_TYPES,nounTypeLabel,nounOptionLabel,nounMatchesType,orderedNouns,isNounChartModel} from './noun-scope.mjs?v=20261206-exam-nouns';
 
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
 const TYPE=Object.fromEntries(COMPOUND_TYPES.map(t=>[t.id,t]));
+const NOUN_BY_STEM=Object.fromEntries(NOUNS.map(n=>[n.stem,n]));
 const STORAGE='zoe-sanskrit-study-v2';
-const defaults={tabs:{sandhi:'cards',paradigms:'fill',roots:'practice',compounds:'cards',nala:'reading'},filters:{sandhi:'all',paradigmKind:'noun',paradigmDisplay:'full',paradigmModel:'all',verbSystem:'all',verbVoice:'all',parseKind:'all',chartKind:'noun',chartModel:'all',chartSystem:'all',chartVoice:'all',chartEndingVoice:'all',chartDisplay:'full',chartStemType:'thematic',compoundType:'all'},decks:{},attempts:{},nalaScript:'scan',nalaScanVersion:0,nalaVerse:'all',nalaDrafts:{}};
+const defaults={tabs:{sandhi:'cards',paradigms:'fill',roots:'practice',compounds:'cards',nala:'reading'},filters:{sandhi:'all',paradigmKind:'noun',nounType:'all',paradigmDisplay:'full',paradigmModel:'all',verbSystem:'all',verbVoice:'all',parseKind:'all',parseNounType:'all',chartKind:'noun',chartNounType:'all',chartModel:'all',chartSystem:'all',chartVoice:'all',chartEndingVoice:'all',chartDisplay:'full',chartStemType:'thematic',compoundType:'all'},decks:{},attempts:{},nalaScript:'scan',nalaScanVersion:0,nalaVerse:'all',nalaDrafts:{}};
 let state=structuredClone(defaults),storageOK=true,lastInput=null;
 try{const old=JSON.parse(localStorage.getItem(STORAGE)||'null');if(old&&typeof old==='object')state={...state,...old,tabs:{...state.tabs,...old.tabs},filters:{...state.filters,...old.filters}};}catch{storageOK=false;}
 const transfer=decodeTransfer(location.hash);
@@ -28,6 +30,7 @@ function page(){const p=location.hash.slice(1);return pages.includes(p)?p:'sandh
 function btn(text,action,kind=''){return `<button type="button" class="button ${kind}" data-action="${action}">${text}</button>`;}
 function tabs(key,options){return `<div class="tabs" role="group" aria-label="${esc(key)} mode">${options.map(([id,label])=>`<button type="button" data-tab="${id}" data-tab-page="${key}" aria-pressed="${state.tabs[key]===id}">${label}</button>`).join('')}</div>`;}
 function select(key,label,options){return `<label class="field">${label}<select data-filter="${key}" aria-label="${label}">${options.map(([id,title])=>`<option value="${esc(id)}"${String(state.filters[key])===String(id)?' selected':''}>${esc(title)}</option>`).join('')}</select></label>`;}
+function nounTypeSelect(key){return select(key,'Noun type',[['all','All exam types'],...NOUN_EXAM_TYPES.map(t=>[t.id,t.label])]);}
 function head(title,key,options){return `<header class="page-head"><div class="page-title"><h1>${title}</h1></div>${tabs(key,options)}</header>`;}
 function ensureDeck(key,items){const ids=items.map(x=>x.id);const d=state.decks[key]||{learned:[],queue:[]};d.learned=Array.isArray(d.learned)?d.learned:[];d.queue=pendingQueue(ids,d.learned,Array.isArray(d.queue)?d.queue:[]);state.decks[key]=d;return d;}
 function session(key,items){const d=ensureDeck(key,items),ids=new Set(items.map(x=>x.id)),learned=d.learned.filter(id=>ids.has(id)).length;return {key,items,d,learned,q:items.find(x=>x.id===d.queue[0])};}
@@ -41,11 +44,12 @@ function notation(){return `<details class="notation"><summary>Sound groups</sum
 function sandhiNotes(q){return q.notes?.length?`<div class="sandhi-notes">${q.notes.map(note=>`<p>${esc(note)}</p>`).join('')}</div>`:'';}
 function compoundExpansions(q){return q.expansions.map(x=>`<p class="compound-vigraha" lang="sa-Latn">${q.expansions.length>1?`<small>${esc(TYPE[x.type].name)}</small>`:''}${esc(x.text)}</p>`).join('');}
 
-function nounPool(){return PARADIGMS.filter(p=>p.kind===state.filters.paradigmKind&&(state.filters.paradigmModel==='all'||p.lemma===state.filters.paradigmModel)&&(p.kind==='noun'||((state.filters.verbSystem==='all'||p.system===state.filters.verbSystem)&&(state.filters.verbVoice==='all'||p.voice===state.filters.verbVoice))));}
+function nounPool(){return PARADIGMS.filter(p=>p.kind===state.filters.paradigmKind&&(state.filters.paradigmModel==='all'||p.lemma===state.filters.paradigmModel)&&(p.kind!=='noun'||nounMatchesType(p,state.filters.nounType))&&(p.kind==='noun'||((state.filters.verbSystem==='all'||p.system===state.filters.verbSystem)&&(state.filters.verbVoice==='all'||p.voice===state.filters.verbVoice))));}
 function fillSession(){const endings=state.filters.paradigmDisplay==='endings';const pool=nounPool();return session('paradigms-'+state.filters.paradigmKind+(endings?'-endings':''),endings?pool.map(endingPracticeParadigm):pool);}
+function parsePool(){return PARSE_QUESTIONS.filter(q=>(state.filters.parseKind==='all'||q.kind===state.filters.parseKind)&&(state.filters.parseKind!=='noun'||nounMatchesType(NOUN_BY_STEM[q.lemma],state.filters.parseNounType)));}
 function rootPool(){return FORMATIONS;}
 function compoundPool(){return COMPOUNDS.filter(q=>state.filters.compoundType==='all'||q.types.includes(state.filters.compoundType));}
-function currentSession(){const p=page(),t=state.tabs[p];if(p==='sandhi')return session('sandhi',flashDeck(state.filters.sandhi));if(p==='paradigms'&&t==='fill')return fillSession();if(p==='paradigms'&&t==='parse')return session('parse',PARSE_QUESTIONS.filter(q=>state.filters.parseKind==='all'||q.kind===state.filters.parseKind));if(p==='roots'&&t==='practice')return session('roots',rootPool());if(p==='compounds'&&t!=='guide')return session('compounds-'+t,compoundPool());if(p==='nala'&&t==='vocabulary')return session('vocabulary',NALA_VOCAB);return null;}
+function currentSession(){const p=page(),t=state.tabs[p];if(p==='sandhi')return session('sandhi',flashDeck(state.filters.sandhi));if(p==='paradigms'&&t==='fill')return fillSession();if(p==='paradigms'&&t==='parse')return session('parse',parsePool());if(p==='roots'&&t==='practice')return session('roots',rootPool());if(p==='compounds'&&t!=='guide')return session('compounds-'+t,compoundPool());if(p==='nala'&&t==='vocabulary')return session('vocabulary',NALA_VOCAB);return null;}
 function flash(s,kind){
  if(!s.q)return complete(s);
  const a=attempt(s),q=s.q;
@@ -71,11 +75,12 @@ function normalizeVerbModel(key,options){
 }
 function renderFill(){
  const kind=state.filters.paradigmKind;
- const stems=kind==='noun'?NOUNS.map(n=>[n.stem,`${n.stem}- · ${n.gender}`]):verbModelOptions(state.filters.verbVoice);
+ const stems=kind==='noun'?orderedNouns(NOUNS).filter(n=>nounMatchesType(n,state.filters.nounType)).map(n=>[n.stem,nounOptionLabel(n)]):verbModelOptions(state.filters.verbVoice);
  if(kind==='verb')normalizeVerbModel('paradigmModel',stems);
  if(state.filters.paradigmModel!=='all'&&!stems.some(([id])=>id===state.filters.paradigmModel))state.filters.paradigmModel='all';
  const s=fillSession();
  let toolbar=`<div class="toolbar">${select('paradigmKind','Practice',[['noun','Nouns'],['verb','Verbs']])}${select('paradigmDisplay','Display',[['full','Full forms'],['endings','Endings only']])}`;
+ if(kind==='noun')toolbar+=nounTypeSelect('nounType');
  if(kind==='verb')toolbar+=select('verbVoice','Voice',[['all','All voices'],...Object.entries(VOICE_LABELS)]);
  toolbar+=select('paradigmModel',kind==='noun'?'Stem':'Root',[['all',kind==='noun'?'Random stem':'Random root'],...stems]);
  if(kind==='verb')toolbar+=select('verbSystem','Tense / mood',[['all','All four'],...SYSTEMS.map(x=>[x,SYSTEM_LABELS[x]])]);
@@ -84,7 +89,7 @@ function renderFill(){
  if(!s.q)return toolbar+complete(s,'these paradigms');
  const p=s.q,a=attempt(s),assessment=a.checked?assessParadigm(p,a.values):null;
  const title=p.stemLabel||`${p.stem}-`;
- const description=kind==='noun'?`${p.gender} · ${p.meaning}`:`√${p.lemma} · ${SYSTEM_LABELS[p.system]} · ${VOICE_LABELS[p.voice]}${p.usage?' · '+p.usage:''}`;
+ const description=kind==='noun'?`${nounTypeLabel(p)} · ${p.gender} · ${p.meaning}`:`√${p.lemma} · ${SYSTEM_LABELS[p.system]} · ${VOICE_LABELS[p.voice]}${p.usage?' · '+p.usage:''}`;
  const rows=kind==='noun'?CASE_LABELS:['1st person','2nd person','3rd person'];
  return toolbar+progress(s)+`<section class="panel paradigm-panel"><div class="panel-head"><p class="eyebrow">${p.endingsOnly?'FILL THE ENDINGS':'FILL THE WHOLE PARADIGM'}</p><span class="tag">${p.forms.length*3} ${p.endingsOnly?'ENDINGS':'FORMS'}</span></div><p class="lemma-line">${esc(title)}</p><p class="lemma-info">${esc(description)}</p>${p.endingsOnly?`<p class="lemma-info"> · ${esc(p.endingHint)} Hyphen optional.${p.forms.flat(2).includes('∅')?' 0 = no ending.':''}</p>`:''}<table class="paradigm"><thead><tr><th scope="col">${kind==='noun'?'Case':'Person'}</th>${NUMBERS.map(x=>`<th scope="col">${cap(x)}</th>`).join('')}</tr></thead><tbody>${p.forms.map((row,r)=>`<tr><th scope="row">${rows[r]}</th>${row.map((valid,c)=>{const i=r*3+c,mark=assessment?.cells[i];return `<td><input type="text" data-paradigm-cell="${i}" aria-label="${rows[r]}, ${NUMBERS[c]}" value="${esc(a.values[i]||'')}" class="${mark?(mark.correct?'correct':'wrong'):''}" spellcheck="false" autocomplete="off" autocapitalize="none" aria-invalid="${mark&&!mark.correct?'true':'false'}">${a.revealed?`<span class="cell-answer">${esc(valid.join(' / '))}</span>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table>${keyboard()}${assessment?`<div class="feedback ${assessment.complete?'good':'bad'}" role="status">${assessment.correct} / ${assessment.total} correct.${assessment.complete?' Whole paradigm complete.':' Correct the highlighted cells and check again.'}</div>`:''}<div class="actions">${btn(a.passed||a.revealed?'Next paradigm →':p.endingsOnly?'Check endings':'Check whole paradigm','check','primary')}${a.checked||a.revealed?btn('Try again','retry-paradigm'):''}${btn('Show answers','reveal','subtle')}${btn('Skip →','skip','subtle push')}</div>${hint()}</section><div class="under-panel">${btn('New round','reset','subtle')}</div>`;
 }
@@ -96,8 +101,8 @@ function parsingBlock(q,selected,index,result){
  }).join('')}</div></section>`;
 }
 function renderParse(){
- const s=session('parse',PARSE_QUESTIONS.filter(q=>state.filters.parseKind==='all'||q.kind===state.filters.parseKind));
- const toolbar=`<div class="toolbar">${select('parseKind','Forms',[['all','Nouns and verbs'],['noun','Nouns'],['verb','Verbs']])}</div>`;
+ const s=session('parse',parsePool());
+ const toolbar=`<div class="toolbar">${select('parseKind','Forms',[['all','Nouns and verbs'],['noun','Nouns'],['verb','Verbs']])}${state.filters.parseKind==='noun'?nounTypeSelect('parseNounType'):''}</div>`;
  if(!s.q)return toolbar+complete(s,'parsing');
  const q=s.q,a=attempt(s),selections=parsingSelections(a),result=a.checked?assessParsings(q,selections):null;
  const feedback=!result?'':result.correct?'All valid parsings identified.':result.rows.some(r=>r.incomplete)?'Complete each parsing, or remove an unused one.':result.rows.some(r=>r.invalid)?'Some combinations do not match this form. Keep distinct readings in separate parsings.':'These parsings are valid. Add another parsing for the remaining reading(s).';
@@ -106,23 +111,23 @@ function renderParse(){
 function renderCharts(){
  const kind=state.filters.chartKind;
  const endings=kind==='verb'&&state.filters.chartDisplay==='endings';
- const nounOrder=['deva','phala','senā','agni','mati','vāri','nadī','bhānu','dhenu','madhu','pitṛ','mātṛ','kartṛ'];
- const pool=kind==='noun'?nounOrder.map(id=>PARADIGMS.find(p=>p.id===`n-${id}`)):PARADIGMS.filter(p=>p.kind==='verb');
- const models=kind==='noun'?pool.map(n=>[n.stem,`${n.stem}- · ${n.gender}`]):verbModelOptions(state.filters.chartVoice);
+ const pool=kind==='noun'?orderedNouns(PARADIGMS.filter(p=>p.kind==='noun'&&nounMatchesType(p,state.filters.chartNounType))):PARADIGMS.filter(p=>p.kind==='verb');
+ const models=kind==='noun'?pool.map(n=>[n.stem,nounOptionLabel(n)]):verbModelOptions(state.filters.chartVoice);
  if(kind==='verb'&&!endings)normalizeVerbModel('chartModel',models);
  if(!endings&&state.filters.chartModel!=='all'&&!models.some(([id])=>id===state.filters.chartModel))state.filters.chartModel='all';
  let toolbar=`<div class="toolbar">${select('chartKind','Forms',[['noun','Nouns'],['verb','Verbs']])}`;
+ if(kind==='noun')toolbar+=nounTypeSelect('chartNounType');
  if(kind==='verb')toolbar+=select('chartDisplay','Display',[['full','Full forms'],['endings','Endings only']]);
  if(endings)toolbar+=select('chartStemType','Stem type',[['thematic','a-stems'],['athematic','Classes VIII–IX']]);
  if(kind==='verb')toolbar+=endings?select('chartEndingVoice','Voice',[['all','All voices'],['active','Active'],['middle-passive','Middle / passive']]):select('chartVoice','Voice',[['all','All voices'],...Object.entries(VOICE_LABELS)]);
- if(!endings)toolbar+=select('chartModel',kind==='noun'?'Stem':'Root',[['all',kind==='noun'?'All stems':'All roots'],...models]);
+ if(!endings)toolbar+=select('chartModel',kind==='noun'?'Stem':'Root',[['all',kind==='noun'?'All patterns':'All roots'],...models]);
  if(kind==='verb')toolbar+=select('chartSystem','Tense / mood',[['all','All four'],...SYSTEMS.map(x=>[x,SYSTEM_LABELS[x]])]);
  toolbar+='</div>';
- const charts=endings?combinedEndingCharts({stemType:state.filters.chartStemType,system:state.filters.chartSystem,voice:state.filters.chartEndingVoice}):pool.filter(p=>(state.filters.chartModel==='all'||(kind==='noun'?p.stem:p.lemma)===state.filters.chartModel)&&(kind==='noun'||((state.filters.chartSystem==='all'||p.system===state.filters.chartSystem)&&(state.filters.chartVoice==='all'||p.voice===state.filters.chartVoice))));
+ const charts=endings?combinedEndingCharts({stemType:state.filters.chartStemType,system:state.filters.chartSystem,voice:state.filters.chartEndingVoice}):pool.filter(p=>((state.filters.chartModel==='all'&&(kind!=='noun'||isNounChartModel(p)))||(kind==='noun'?p.stem:p.lemma)===state.filters.chartModel)&&(kind==='noun'||((state.filters.chartSystem==='all'||p.system===state.filters.chartSystem)&&(state.filters.chartVoice==='all'||p.voice===state.filters.chartVoice))));
  if(!charts.length)return toolbar+`<section class="empty"><h2>No matching charts.</h2>${btn('Clear filters','clear-chart-filters','primary')}</section>`;
  return toolbar+(endings?'<p class="tiny">Stem/mood vowels included; imperfect augment omitted.</p>':'')+`<div class="chart-grid">${charts.map(p=>{
   const rows=kind==='noun'?CASE_LABELS:['1st person','2nd person','3rd person'];
-  const description=endings?p.stemLabel:kind==='noun'?`${p.gender} · ${p.meaning}`:`√${p.lemma} · ${SYSTEM_LABELS[p.system]} · ${VOICE_LABELS[p.voice]}${p.usage?' · '+p.usage:''}`;
+  const description=endings?p.stemLabel:kind==='noun'?`${nounTypeLabel(p)} · ${p.gender} · ${p.meaning}`:`√${p.lemma} · ${SYSTEM_LABELS[p.system]} · ${VOICE_LABELS[p.voice]}${p.usage?' · '+p.usage:''}`;
   const title=endings?`${SYSTEM_LABELS[p.system]} · ${p.voiceLabel||VOICE_LABELS[p.voice]}`:p.stemLabel||p.stem+'-';
   return `<section class="paradigm-chart"><h2 id="chart-${esc(p.id)}">${esc(title)}</h2><p class="chart-meta">${esc(description)}</p><div class="chart-scroll"><table class="chart-table" aria-labelledby="chart-${esc(p.id)}"><thead><tr><th scope="col">${kind==='noun'?'Case':'Person'}</th>${NUMBERS.map(x=>`<th scope="col">${cap(x)}</th>`).join('')}</tr></thead><tbody>${p.forms.map((row,r)=>`<tr><th scope="row">${rows[r]}</th>${row.map(valid=>`<td>${esc([...new Set(valid)].join(' / '))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${p.note?`<p class="tiny">${esc(p.note)}</p>`:''}</section>`;
  }).join('')}</div>`;
@@ -197,11 +202,11 @@ app.addEventListener('click',e=>{
  if(page()==='paradigms'&&state.tabs.paradigms==='parse'&&(action==='add-parsing'||action.startsWith('remove-parsing-'))){const s=currentSession();if(s?.q){const a=attempt(s);action==='add-parsing'?addParsing(a):removeParsing(a,Number(action.slice('remove-parsing-'.length)));render();}return;}
  if(action==='flip')flip();if(action==='got')advance(true);if(action==='again'||action==='skip')advance(false);if(action==='reset')reset();if(action==='check')check();if(action==='retry-paradigm')retryParadigm();
  if(action==='reveal'){const s=currentSession();if(s?.q){attempt(s).revealed=true;render();}}
- if(action==='clear-filters'){state.filters.paradigmModel='all';state.filters.verbSystem='all';state.filters.verbVoice='all';render();}
- if(action==='clear-chart-filters'){state.filters.chartModel='all';state.filters.chartSystem='all';state.filters.chartVoice='all';state.filters.chartEndingVoice='all';render();}
+ if(action==='clear-filters'){state.filters.paradigmModel='all';state.filters.nounType='all';state.filters.verbSystem='all';state.filters.verbVoice='all';render();}
+ if(action==='clear-chart-filters'){state.filters.chartModel='all';state.filters.chartNounType='all';state.filters.chartSystem='all';state.filters.chartVoice='all';state.filters.chartEndingVoice='all';render();}
 });
 app.addEventListener('change',e=>{
- const t=e.target;if(t.dataset.filter){state.filters[t.dataset.filter]=t.value;if(t.dataset.filter==='paradigmKind')state.filters.paradigmModel='all';if(t.dataset.filter==='chartKind')state.filters.chartModel='all';render();return;}
+ const t=e.target;if(t.dataset.filter){state.filters[t.dataset.filter]=t.value;if(['paradigmKind','nounType'].includes(t.dataset.filter))state.filters.paradigmModel='all';if(['chartKind','chartNounType'].includes(t.dataset.filter))state.filters.chartModel='all';render();return;}
  if(t.dataset.extraParsings!==undefined){const s=currentSession();if(s?.q){toggleAdditionalParsings(attempt(s),t.checked);render();}return;}
  if(t.dataset.feature){const s=currentSession();if(!s?.q)return;const a=attempt(s),selected=parsingSelections(a)[Number(t.dataset.parsingIndex)];if(!selected)return;const k=t.dataset.feature,values=new Set(selected[k]||[]),id=t.id;t.checked?values.add(t.value):values.delete(t.value);selected[k]=[...values];invalidateParsing(a);render();document.getElementById(id)?.focus({preventScroll:true});return;}
  if(t.dataset.compoundType!==undefined){const s=currentSession();if(s?.q){const a=attempt(s);a.value=t.value;a.passed=false;a.checked=false;save();}}

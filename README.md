@@ -14,7 +14,7 @@ Paradigms includes Whole paradigms, Random parsing, and Charts. Charts displays 
 
 Sandhi cards use short sound-change statements and plain wording for the conditions, following the professor’s summarized handout. All 55 existing card IDs are retained. Longer restrictions appear beneath the answer; no word examples are added.
 
-Noun reference charts run from a-stems through the vowel-stem models, ending with pitṛ (masculine kinship), mātṛ (feminine kinship), and kartṛ (agent). Repeated kinship and agent models are omitted from Charts.
+Noun reference charts follow the exam-sheet stem classes and genders, with a-stems first and ṛ models last. All patterns shows 14 distinct models, including svasṛ’s separate sister-type pattern (Perry §203). Repeated agent and kinship lexemes remain individually available from the Stem menu. Noun type and stem/gender labels make short i versus long ī explicit in Charts, Whole paradigms, and noun parsing.
 
 Verb paradigms cover all 15 roots in active, middle, and passive across the four course systems (present, imperfect, imperative, optative): 180 verb charts shared by Charts, whole-paradigm practice, and parsing. Thirteen roots use thematic active/middle models; kṛ (VIII) and bandh (IX) use separately verified complete tables, following Whitney §§714, 717–725, 730. Passive stems remain separate, including naya-/nīya-, iccha-/iṣya-, and coraya-/corya-. Rare or restricted active/middle variants are labelled. Root-to-passive formation remains limited to the original handout; retained card IDs and forms are unchanged.
 
@@ -29,3 +29,16 @@ Endings-only reference charts pair Active with a single Middle / passive table f
 Whole paradigms also has a Full forms / Endings only display selector for nouns and verbs. Noun suffixes retain the stem vowel and its alternations, with the omitted lexical base shown above the table. Verb suffixes follow the endings reference conventions, including the VIII/IX imperative exception. A leading hyphen is optional; 0 or ∅ marks a zero ending. Ending practice uses separate deck and attempt IDs, so switching modes preserves full-form practice and the existing Try again action.
 
 Random parsing has an “Add another parsing” checkbox and separate feature blocks for additional readings. Extra blocks can be added or removed; collapsing them preserves their draft selections for reopening. The checker compares complete feature combinations, so readings with different cases/numbers or persons/moods/voices remain distinct. Compatible syncretic cases can still share one block. Blank extra blocks must be completed or removed. Existing question IDs, learned-card progress, and saved initial selections are retained.
+
+Noun scope audited against the professor’s “Fall Q final 2026 -- what you’re responsible for”, p. 1, and the supplied reference grammar. Core models:
+
+| Exam class | Models |
+| --- | --- |
+| a: masculine, neuter | deva, phala |
+| i: masculine, neuter, feminine | agni, vāri, mati |
+| u: masculine, neuter, feminine | bhānu, madhu, dhenu |
+| ā: feminine | senā |
+| ī: feminine | nadī (Perry §183) |
+| ṛ: agent and kinship | kartṛ; pitṛ, mātṛ; svasṛ exception (§§202–204, 208) |
+
+The full nadī table remains shared by charts, whole-form and endings practice, and parsing; all 24 cells were rechecked against Perry §183. Source-excluded root nouns in long vowels, polysyllabic feminines in ū, go (“cow”), nau (“ship”), and §§212–214 are not added. Existing model/card IDs, answers, progress, verb tables, and parsing behavior are retained.
