@@ -10,7 +10,7 @@ Noto fonts are distributed under fonts/LICENSE.txt.
 
 Passive formation is limited to the 25 root examples and 14 rules in W6 C1 (11-4), pp. 3–4. Practice always starts from a root and asks for the passive stem; IDs for retained cards remain unchanged.
 
-Paradigms includes Whole paradigms, Random parsing, and Charts. Charts displays the complete noun and verb tables from the same paradigm data, including accepted alternative forms, with its own filters for browsing without changing practice settings or progress.
+Paradigms includes Whole paradigms, Random practice, and Charts. Charts displays the complete noun and verb tables from the same paradigm data, including accepted alternative forms, with its own filters for browsing without changing practice settings or progress.
 
 Sandhi cards use short sound-change statements and plain wording for the conditions, following the professor’s summarized handout. All 55 existing card IDs are retained. Longer restrictions appear beneath the answer; no word examples are added.
 
@@ -28,7 +28,7 @@ Endings-only reference charts pair Active with a single Middle / passive table f
 
 Whole paradigms also has a Full forms / Endings only display selector for nouns and verbs. Noun suffixes retain the stem vowel and its alternations, with the omitted lexical base shown above the table. Verb suffixes follow the endings reference conventions, including the VIII/IX imperative exception. A leading hyphen is optional; 0 or ∅ marks a zero ending. Ending practice uses separate deck and attempt IDs, so switching modes preserves full-form practice and the existing Try again action.
 
-Random parsing has an “Add another parsing” checkbox and separate feature blocks for additional readings. Extra blocks can be added or removed; collapsing them preserves their draft selections for reopening. The checker compares complete feature combinations, so readings with different cases/numbers or persons/moods/voices remain distinct. Compatible syncretic cases can still share one block. Blank extra blocks must be completed or removed. Existing question IDs, learned-card progress, and saved initial selections are retained.
+Parse forms has an “Add another parsing” checkbox and separate feature blocks for additional readings. Extra blocks can be added or removed; collapsing them preserves their draft selections for reopening. The checker compares complete feature combinations, so readings with different cases/numbers or persons/moods/voices remain distinct. Compatible syncretic cases can still share one block. Blank extra blocks must be completed or removed. Existing question IDs, learned-card progress, and saved initial selections are retained.
 
 Noun scope audited against the professor’s “Fall Q final 2026 -- what you’re responsible for”, p. 1, and the supplied reference grammar. Core models:
 
@@ -42,3 +42,9 @@ Noun scope audited against the professor’s “Fall Q final 2026 -- what you’
 | ṛ: agent and kinship | kartṛ; pitṛ, mātṛ; svasṛ exception (§§202–204, 208) |
 
 The full nadī table remains shared by charts, whole-form and endings practice, and parsing; all 24 cells were rechecked against Perry §183. Source-excluded root nouns in long vowels, polysyllabic feminines in ū, go (“cow”), nau (“ship”), and §§212–214 are not added. Existing model/card IDs, answers, progress, verb tables, and parsing behavior are retained.
+
+Noun practice now tests morphology with gender supplied. In Random practice → Nouns, Produce forms (the default noun exercise) gives a stem, gender, case and number and asks for one inflected form; Ending only is also available. Default production uses the 14 distinct reference models (336 case/number prompts); any additional course stem, including bhrātṛ, can be selected individually. Full-form and ending-production progress use separate deck keys.
+
+Parse forms supplies the noun’s gender and asks for case and number, with separate parsing blocks for syncretism. The gender checkbox is removed from these contextual noun questions; verb parsing retains person, number, tense/mood and voice. Existing parse question IDs and learned-card progress are preserved.
+
+Kinship check (Perry §§203, 208): bhrātṛ follows pitṛ throughout, including pitaram → bhrātaram. svasṛ uses the agent-type long ār in strong forms (svasāram, svasārau), unlike ordinary feminine kinship mātṛ (mātaram, mātarau); its accusative plural is svasṝs.

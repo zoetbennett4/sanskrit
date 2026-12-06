@@ -1,5 +1,11 @@
 import {featureOptions} from './study.mjs?v=20261204-combined-practice';
 
+export function parsingFeatureOptions(q){
+ const options=featureOptions(q);
+ if(q.kind==='noun'&&q.givenGender)delete options.gender;
+ return options;
+}
+
 export function parsingSelections(attempt){
  if(!Array.isArray(attempt.parsings)||!attempt.parsings.length){
   attempt.parsings=[structuredClone(attempt.selected||{})];
@@ -28,16 +34,17 @@ export function removeParsing(attempt,index){
 // Several checked choices within one block mean their Cartesian combinations;
 // separate blocks represent readings that cannot be combined that way.
 export function assessParsings(q,selections){
- const options=featureOptions(q),keys=Object.keys(options);
+ const options=parsingFeatureOptions(q),keys=Object.keys(options);
+ const analyses=q.kind==='noun'&&q.givenGender?q.analyses.filter(a=>a.gender===q.givenGender):q.analyses;
  const signature=a=>JSON.stringify(keys.map(k=>a[k]));
- const wanted=new Set(q.analyses.map(signature)),found=new Set();
+ const wanted=new Set(analyses.map(signature)),found=new Set();
  const rows=(Array.isArray(selections)&&selections.length?selections:[{}]).map(selected=>{
   const fields=keys.map(key=>{
    const values=[...new Set(Array.isArray(selected?.[key])?selected[key]:[])];
    return {key,values,allowed:values.every(v=>options[key].includes(v))};
   });
   const complete=fields.every(f=>f.values.length&&f.allowed);
-  const compatible=q.analyses.some(a=>fields.every(f=>!f.values.length||f.values.includes(a[f.key])));
+  const compatible=analyses.some(a=>fields.every(f=>!f.values.length||f.values.includes(a[f.key])));
   let combinations=complete?[{}]:[];
   for(const f of fields)combinations=combinations.flatMap(a=>f.values.map(value=>({...a,[f.key]:value})));
   let invalid=0;
@@ -45,6 +52,6 @@ export function assessParsings(q,selections){
   const correct=complete&&invalid===0;
   return {correct,incomplete:!complete,invalid,fields:fields.map(f=>({...f,correct:!!f.values.length&&f.allowed&&(complete?correct:compatible)}))};
  });
- const missing=q.analyses.filter(a=>!found.has(signature(a)));
+ const missing=analyses.filter(a=>!found.has(signature(a)));
  return {correct:rows.every(r=>r.correct)&&!missing.length,rows,matched:found.size,total:wanted.size,missing};
 }

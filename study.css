@@ -42,6 +42,9 @@
 
 .chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 .parsing-entry{margin:10px 0}
+.noun-form-target{font:18px/1.5 var(--serif);text-align:center;margin:12px 0}
+.single-input.correct{border-color:#7caa83;background:#f2f8ee}
+.single-input.wrong{border-color:#c98e7b;background:#fff4ed}
 .parsing-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
 .parsing-heading h2{font:14px/1.4 var(--serif);margin:0}
 .parsing-entry .feature-grid{margin-top:0}
