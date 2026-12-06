@@ -1,4 +1,4 @@
-import {VERB_ENDINGS,SYSTEMS,VOICE_LABELS} from './content.mjs?v=20261204-endings-vigraha';
+import {VERB_ENDINGS,SYSTEMS,VOICE_LABELS} from './content.mjs?v=20261206-compound-review';
 
 // VIII–IX personal endings, including optative/imperative mood markers.
 // Whitney §§698–714, 717–725. The special IX imperative -āna replaces

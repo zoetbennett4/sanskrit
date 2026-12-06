@@ -1,4 +1,4 @@
-import {NALA_VOCAB} from './content.mjs';
+import {NALA_VOCAB} from './content.mjs?v=20261206-compound-review';
 export const NALA_VERSES=[
  {n:1,lines:['āsīd rājā nalo nāma vīrasenasuto balī','upapanno guṇair iṣṭai rūpavān aśvakovidaḥ'],deva:['आसीद्राजा नलो नाम वीरसेनसुतो बली ।','उपपन्नो गुणैरिष्टै रूपवानश्वकोविदः ॥१॥'],translation:'There was a king named Nala, Vīrasena’s strong son, endowed with desirable qualities, beautiful, and very skilled in horses.'},
  {n:2,lines:['atiṣṭhan manujendrāṇāṃ mūrdhni devapatir yathā','upary upari sarveṣām āditya iva tejasā'],deva:['अतिष्ठन्मनुजेन्द्राणां मूर्ध्नि देवपतिर्यथा ।','उपर्युपरि सर्वेषामादित्य इव तेजसा ॥२॥'],translation:'He stood at the head of the princes of men, like the lord of the gods, far above them all, like the sun in splendour.'},

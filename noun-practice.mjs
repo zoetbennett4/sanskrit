@@ -1,6 +1,6 @@
-import {CASES,NUMBERS,NOUNS} from './content.mjs?v=20261204-endings-vigraha';
-import {PARADIGMS,answersMatch} from './study.mjs?v=20261204-combined-practice';
-import {endingPracticeParadigm,endingAnswersMatch} from './paradigm-endings.mjs?v=20261204-combined-practice';
+import {CASES,NUMBERS,NOUNS} from './content.mjs?v=20261206-compound-review';
+import {PARADIGMS,answersMatch} from './study.mjs?v=20261206-compound-review';
+import {endingPracticeParadigm,endingAnswersMatch} from './paradigm-endings.mjs?v=20261206-compound-review';
 import {nounMatchesType,isNounChartModel} from './noun-scope.mjs?v=20261206-exam-nouns';
 
 const nounsByStem=new Map(NOUNS.map(n=>[n.stem,n]));

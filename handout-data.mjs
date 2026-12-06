@@ -25,7 +25,7 @@ export const COMPOUNDS = [
       "uraga",
       "rākṣasa"
     ],
-    "meaning": "god[s], Gandharva[s],",
+    "meaning": "gods, Gandharvas, humans, snakes, and demons",
     "location": "3-19",
     "type": "dvandva",
     "types": [
@@ -73,7 +73,7 @@ export const COMPOUNDS = [
       "vīrasena",
       "suta"
     ],
-    "meaning": "son of V",
+    "meaning": "son of Vīrasena",
     "location": "1-3",
     "type": "tatpurusa",
     "types": [
@@ -281,7 +281,7 @@ export const COMPOUNDS = [
       "sat",
       "kāra"
     ],
-    "meaning": "hospitality < doing good",
+    "meaning": "hospitality; doing good",
     "location": "1-16",
     "type": "tatpurusa",
     "types": [
@@ -377,7 +377,7 @@ export const COMPOUNDS = [
       "antaḥpurasamīpa",
       "stha"
     ],
-    "meaning": "standing/located in the vicinity of the womens quarters",
+    "meaning": "standing in the vicinity of the women’s quarters",
     "location": "2-21",
     "type": "tatpurusa",
     "types": [
@@ -393,7 +393,7 @@ export const COMPOUNDS = [
       "antaḥpura",
       "samīpa"
     ],
-    "meaning": "vicinity of the womens quarters",
+    "meaning": "vicinity of the women’s quarters",
     "location": "2-21",
     "type": "tatpurusa",
     "types": [
@@ -441,7 +441,7 @@ export const COMPOUNDS = [
       "damayantī",
       "sakāśa"
     ],
-    "meaning": "presence of D",
+    "meaning": "presence of Damayantī",
     "location": "3-3",
     "type": "tatpurusa",
     "types": [
@@ -457,7 +457,7 @@ export const COMPOUNDS = [
       "vidarbha",
       "nagarī"
     ],
-    "meaning": "city of V",
+    "meaning": "city of Vidarbha",
     "location": "3-7",
     "type": "tatpurusa",
     "types": [
@@ -585,7 +585,7 @@ export const COMPOUNDS = [
       "vidarbha",
       "pati"
     ],
-    "meaning": "lord of V.",
+    "meaning": "lord of Vidarbha",
     "location": "4-14",
     "type": "tatpurusa",
     "types": [
@@ -635,7 +635,7 @@ export const COMPOUNDS = [
       "sakhī",
       "gaṇa"
     ],
-    "meaning": "Ds friend flock",
+    "meaning": "Damayantī’s group of female friends",
     "location": "4-16",
     "type": "tatpurusa",
     "types": [
@@ -715,7 +715,7 @@ export const COMPOUNDS = [
       "kanyā",
       "ratna"
     ],
-    "meaning": "girl-jewel",
+    "meaning": "a girl who is a jewel; an excellent girl",
     "location": "2-1",
     "type": "karmadharaya",
     "types": [
@@ -747,7 +747,7 @@ export const COMPOUNDS = [
       "an",
       "avadya"
     ],
-    "meaning": "not not to be spoken of/praise, faultless",
+    "meaning": "faultless; blameless",
     "location": "2-9",
     "type": "karmadharaya",
     "types": [
@@ -763,7 +763,7 @@ export const COMPOUNDS = [
       "nara",
       "śārdūla"
     ],
-    "meaning": "man-tiger",
+    "meaning": "a man like a tiger; a heroic man",
     "location": "2-14",
     "type": "karmadharaya",
     "types": [
@@ -795,7 +795,7 @@ export const COMPOUNDS = [
       "vīra",
       "senā"
     ],
-    "meaning": "having an army of heroes (senā f. army",
+    "meaning": "having an army of heroes",
     "location": "1-3",
     "type": "bahuvrihi",
     "types": [
@@ -859,7 +859,7 @@ export const COMPOUNDS = [
       "a",
       "prajā"
     ],
-    "meaning": "not having offspring (having not offspring",
+    "meaning": "not having offspring",
     "location": "1-12",
     "type": "bahuvrihi",
     "types": [
@@ -891,7 +891,7 @@ export const COMPOUNDS = [
       "sa",
       "bhāryā"
     ],
-    "meaning": "along with his wife (having his wife with",
+    "meaning": "along with his wife",
     "location": "1-17",
     "type": "bahuvrihi",
     "types": [
@@ -923,7 +923,7 @@ export const COMPOUNDS = [
       "su",
       "madhyama"
     ],
-    "meaning": "having a good middle, fair-waisted",
+    "meaning": "fair-waisted; having a fine waist",
     "location": "2-5",
     "type": "bahuvrihi",
     "types": [
@@ -1035,7 +1035,7 @@ export const COMPOUNDS = [
       "sa",
       "phala"
     ],
-    "meaning": "fruitful (having fruit with",
+    "meaning": "fruitful; having fruit",
     "location": "3-18",
     "type": "bahuvrihi",
     "types": [
@@ -1051,7 +1051,7 @@ export const COMPOUNDS = [
       "cintā",
       "para"
     ],
-    "meaning": "having sad thoughts as chief thing (sunk in sad thought",
+    "meaning": "absorbed in anxious thought",
     "location": "4-8",
     "type": "bahuvrihi",
     "types": [
@@ -1083,7 +1083,7 @@ export const COMPOUNDS = [
       "vi",
       "varṇa"
     ],
-    "meaning": "having color away, pale",
+    "meaning": "pale; having lost colour",
     "location": "4-8",
     "type": "bahuvrihi",
     "types": [
@@ -1195,7 +1195,7 @@ export const COMPOUNDS = [
       "prāpta",
       "yauvana"
     ],
-    "meaning": "having attained marriagable age",
+    "meaning": "having attained marriageable age",
     "location": "4-18",
     "type": "bahuvrihi",
     "types": [

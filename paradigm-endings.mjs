@@ -1,5 +1,5 @@
-import {VERB_ENDINGS} from './content.mjs?v=20261204-endings-vigraha';
-import {ATHEMATIC_ENDINGS} from './verb-endings.mjs?v=20261204-combined-practice';
+import {VERB_ENDINGS} from './content.mjs?v=20261206-compound-review';
+import {ATHEMATIC_ENDINGS} from './verb-endings.mjs?v=20261206-compound-review';
 
 // Practice uses the same stem/mood-vowel convention as the endings charts.
 // For nouns, remove only the fixed lexical portion, retaining the inflectional

@@ -2,9 +2,9 @@ import {ATHEMATIC_PARADIGMS} from './athematic.mjs?v=20261204-all-course-voices'
 import {PASSIVE_RULES,PASSIVE_FORMATIONS} from './passive.mjs?v=20261203-handout-only';
 export {PASSIVE_NOTATION} from './passive.mjs?v=20261203-handout-only';
 import { NOUN_BASE } from './reference-data.mjs';
-import {COMPOUNDS as SOURCE_COMPOUNDS} from './handout-data.mjs';
-import {COMPOUND_EXPANSIONS} from './compound-expansions.mjs?v=20261204-endings-vigraha';
-export {PREVERBS,NALA_VOCAB} from './handout-data.mjs';
+import {COMPOUNDS as SOURCE_COMPOUNDS} from './handout-data.mjs?v=20261206-compound-review';
+import {COMPOUND_EXPANSIONS} from './compound-expansions.mjs?v=20261206-compound-review';
+export {PREVERBS,NALA_VOCAB} from './handout-data.mjs?v=20261206-compound-review';
 export const COMPOUNDS=SOURCE_COMPOUNDS.map(q=>({...q,expansions:COMPOUND_EXPANSIONS[q.id]}));
 export const CASES=['nominative','accusative','instrumental','dative','ablative','genitive','locative','vocative'];
 export const CASE_LABELS=['Nominative','Accusative','Instrumental','Dative','Ablative','Genitive','Locative','Vocative'];
@@ -73,6 +73,6 @@ export const FORMATIONS=PASSIVE_FORMATIONS;
 export const COMPOUND_TYPES=[
  {id:'dvandva',name:'Dvandva',family:'Copulative',relation:'X and Y',formation:'Join coordinated noun stems. Inflect in the dual or plural, taking gender and declension from the last member; or use a neuter singular collective.',example:'nara + nārī → naranārī-',meaning:'men and women'},
  {id:'tatpurusa',name:'Tatpuruṣa',family:'Determinative · dependent',relation:'Y of / by / for / in X',formation:'The first member stands in a case relation to the last. With a passive participle, the first member often names the agent.',example:'vīrasena + suta → vīrasenasuta-',meaning:'son of Vīrasena'},
- {id:'karmadharaya',name:'Karmadhāraya',family:'Determinative · descriptive',relation:'X describes Y',formation:'An adjective or noun used adjectivally describes the last member. Outside the compound the two would agree in case. An adverb can instead modify an adjective.',example:'sarva + guṇa → sarvaguṇa-',meaning:'all qualities'},
+ {id:'karmadharaya',name:'Karmadhāraya',family:'Determinative · descriptive',relation:'X describes Y; also X like Y',formation:'The members describe or identify the same thing and share a case. Comparisons such as a man like a tiger also belong here. An adverb can instead modify an adjective.',example:'sarva + guṇa → sarvaguṇa-',meaning:'all qualities'},
  {id:'bahuvrihi',name:'Bahuvrīhi',family:'Possessive',relation:'someone / something having X-Y',formation:'The whole is an adjective describing an outside possessor. The final member may change its gender or stem form to allow agreement.',example:'saṃyata + indriya → saṃyatendriya-',meaning:'having controlled senses'}
 ];

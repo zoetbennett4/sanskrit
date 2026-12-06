@@ -19,7 +19,7 @@ const phrases=[
  'prajāyās artha-',
  'dharmam vetti',
  'rājñām indra-',
- 'sat karoti',
+ 'satas karaṇam',
  'sarvais ābharaṇais bhūṣita-',
  'sakhīnām madhya-',
  'rūpeṇa saṃpanna-',
@@ -48,8 +48,8 @@ const phrases=[
  'brahmā ca asau ṛṣis ca',
  'kanyā eva ratnam',
  'sarvāṇi ābharaṇāni',
- 'na avadya-',
- 'naras eva śārdūlas',
+ 'na avadyam',
+ 'naras śārdūlas iva',
  'bṛhantas aśvās yasya saḥ',
  'vīrāṇām senā yasya saḥ',
  'saṃyatāni indriyāṇi yasya saḥ',
@@ -83,3 +83,7 @@ export const COMPOUND_EXPANSIONS=Object.fromEntries(phrases.map((text,i)=>[
   ?[{type:'tatpurusa',text:'sakhīnām jana-'},{type:'karmadharaya',text:'sakhyas eva janās'}]
   :[{type:i<3?'dvandva':i<41?'tatpurusa':i<48?'karmadharaya':'bahuvrihi',text}]
 ]));
+// The handout calls naraśārdūla a karmadhāraya. Its comparison is made
+// explicit with iva, following the upamita pattern (Aṣṭādhyāyī 2.1.56;
+// Sāhitya-kaumudī 10.13, puruṣaḥ śārdūlaḥ iva).
+COMPOUND_EXPANSIONS['cmp-47'][0].explanation='A man compared to a tiger; both nouns are nominative.';

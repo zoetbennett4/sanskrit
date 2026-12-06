@@ -1,4 +1,4 @@
-import {featureOptions} from './study.mjs?v=20261204-combined-practice';
+import {featureOptions} from './study.mjs?v=20261206-compound-review';
 
 export function parsingFeatureOptions(q){
  const options=featureOptions(q);

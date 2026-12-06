@@ -28,6 +28,18 @@ test('expansions show inflected dependencies and agreement instead of joined ste
  assert.equal(expansion('sakhījana','tatpurusa'),'sakhīnām jana-');
  assert.equal(expansion('sakhījana','karmadharaya'),'sakhyas eva janās');
 });
+test('comparison, action-noun, and negative expansions express the intended relation',()=>{
+ const tiger=COMPOUNDS.find(q=>q.form==='naraśārdūla');
+ // Professor's Nala examples: karmadhāraya. Cf. the explicit comparison in
+ // Sāhitya-kaumudī 10.13: puruṣaḥ śārdūlaḥ iva, not a genitive dependency.
+ assert.deepEqual(tiger.types,['karmadharaya']);
+ assert.equal(expansion(tiger.form),'naras śārdūlas iva');
+ assert.match(tiger.meaning,/man like a tiger/);
+ // Hospitality is an action noun, not a finite statement about its agent.
+ assert.equal(expansion('satkāra'),'satas karaṇam');
+ assert.equal(COMPOUNDS.find(q=>q.form==='satkāra').type,'tatpurusa');
+ assert.equal(expansion('anavadya'),'na avadyam');
+});
 test('possessive expansions identify the outside referent with the right agreement and case',()=>{
  assert.equal(expansion('saṃyatendriya'),'saṃyatāni indriyāṇi yasya saḥ');
  assert.equal(expansion('prajākāma'),'prajāyās kāmas yasya saḥ');
